@@ -27,8 +27,10 @@ DEBUG = env_bool("DJANGO_DEBUG", False)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if DEBUG:
-        # Only for local development / tests. Never used when DEBUG is off.
-        SECRET_KEY = "django-insecure-local-development-only"
+        # Local development / tests only: a throw-away random key per process.
+        from django.core.management.utils import get_random_secret_key
+
+        SECRET_KEY = get_random_secret_key()
     else:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY environment variable is required when DJANGO_DEBUG is False.")
 

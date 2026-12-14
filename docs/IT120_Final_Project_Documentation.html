@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dockerized Inventory Management System: IT 120 Final Project Documentation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github.min.css">
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm;
+          @bottom-center { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #666; } }
+  @page :first { @bottom-center { content: none; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 11pt/1.55 "Segoe UI", Calibri, Arial, sans-serif; color: #1f2328; margin: 0; background: #e9ecef; }
+  .doc { max-width: 210mm; margin: 0 auto; background: #fff; padding: 18mm 16mm; }
+  h1, h2, h3, h4 { color: #0b3d6e; line-height: 1.25; }
+  h2.section { font-size: 19pt; border-bottom: 3px solid #0b3d6e; padding-bottom: 4px; margin-top: 0; }
+  h3 { font-size: 13.5pt; margin: 1.3em 0 .45em; }
+  h4 { font-size: 11.5pt; margin: 1.1em 0 .35em; color: #24527a; }
+  p, li { text-align: justify; }
+  section.major { break-before: page; }
+  table { width: 100%; border-collapse: collapse; margin: .6em 0 1em; font-size: 9.5pt; break-inside: auto; }
+  th, td { border: 1px solid #c9d1d9; padding: 5px 7px; vertical-align: top; text-align: left; }
+  th { background: #0b3d6e; color: #fff; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #f6f8fa; }
+  table.manual td:first-child, table.manual td:last-child { white-space: nowrap; }
+  td.pass { color: #1a7f37; font-weight: 700; } td.fail { color: #cf222e; font-weight: 700; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #f0f3f6; padding: 0 3px; border-radius: 3px; }
+  pre { background: #f6f8fa; border: 1px solid #d0d7de; border-left: 4px solid #0b3d6e; border-radius: 4px;
+         padding: 8px 10px; font-size: 8.4pt; line-height: 1.4; white-space: pre-wrap; word-break: break-word; margin: .3em 0 .5em; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  pre code.hljs { background: none; padding: 0; }
+  pre.inline { margin: 0; border-left-width: 3px; padding: 4px 6px; }
+  pre.terminal { background: #0d1117; color: #e6edf3; border-left-color: #2ea043; font-size: 7.8pt; }
+  pre.cmd { font-size: 8pt; margin-top: 4px; }
+  .code-title { font: 600 8.5pt Consolas, monospace; color: #fff; background: #24527a; display: inline-block;
+                 padding: 2px 8px; border-radius: 4px 4px 0 0; margin-top: .6em; }
+  .code-title + pre { margin-top: 0; border-top-left-radius: 0; }
+  .explain { background: #eef6ff; border-left: 4px solid #4c9be8; padding: 6px 10px; margin: 0 0 1em; font-size: 10pt; }
+  .note { background: #fff8c5; border-left: 4px solid #d4a72c; padding: 6px 10px; font-size: 10pt; }
+  .mermaid { text-align: center; margin: .8em 0; break-inside: avoid; }
+  .df td:first-child { width: 52%; }
+  /* title page */
+  .title-page { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .title-page .uni { font-size: 14pt; font-weight: 700; color: #0b3d6e; letter-spacing: .5px; }
+  .title-page .college { font-size: 11.5pt; }
+  .title-page h1 { font-size: 28pt; margin: 0 0 .3em; color: #0b3d6e; }
+  .title-page .course { font-size: 13pt; }
+  .title-page .rule { width: 40%; margin: 1.2em auto; border-top: 3px solid #0b3d6e; }
+  .members { width: 70%; margin: 0 auto; font-size: 11pt; }
+  .members td { border: none; border-bottom: 1px solid #999; height: 2em; }
+  .members td:first-child { width: 32%; font-weight: 600; border: none; }
+  .members tbody tr:nth-child(even) td { background: none; }
+  /* toc */
+  .toc ol { font-size: 12pt; line-height: 2; } .toc ol.sub { font-size: 10.5pt; line-height: 1.6; list-style: none; }
+  .toc a { color: #0b3d6e; text-decoration: none; }
+  /* screenshots */
+  .shot { margin: 0 0 1.2em; break-inside: avoid; }
+  .shot-box { border: 2px dashed #8c959f; border-radius: 6px; min-height: 55mm; display: flex; align-items: center;
+               justify-content: center; background: #f6f8fa; overflow: hidden; }
+  .shot-box.has-img { border: 1px solid #d0d7de; min-height: 0; background: #fff; }
+  .shot-box img { max-width: 100%; max-height: 120mm; display: block; }
+  .shot-box.has-img .shot-placeholder { display: none; }
+  .shot-placeholder { color: #57606a; text-align: center; font-size: 10pt; }
+  figcaption { font-size: 9.5pt; margin-top: 4px; }
+  .print-tip { background: #0b3d6e; color: #fff; padding: 8px 14px; font-size: 10pt; text-align: center; }
+  @media print {
+    body { background: #fff; }
+    .doc { max-width: none; padding: 0; }
+    .print-tip { display: none; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<div class="print-tip">To create the PDF: wait for the diagrams to render, then press <b>Ctrl + P</b> → Destination <b>Save as PDF</b> → Paper <b>A4</b> → More settings: tick <b>Background graphics</b> and untick <b>Headers and footers</b>.</div>
+<div class="doc">
+
+<!-- ======================= TITLE PAGE ======================= -->
+<section class="title-page">
+  <div>
+    <div class="uni">CARAGA STATE UNIVERSITY</div>
+    <div class="college">College of Computing and Information Sciences (CCIS)</div>
+  </div>
+  <div>
+    <div class="course">IT 120: Integrative Programming and Technologies 2</div>
+    <div class="course">Final Project</div>
+    <div class="rule"></div>
+    <h1>Dockerized Inventory Management System</h1>
+    <div class="course">Django · PostgreSQL · Docker · Repository Pattern</div>
+    <div class="rule"></div>
+  </div>
+  <div>
+    <table class="members">
+      <tr><td>Group Members:</td><td>[Member 1: Full Name]</td></tr>
+      <tr><td></td><td>[Member 2: Full Name]</td></tr>
+      <tr><td></td><td>[Member 3: Full Name]</td></tr>
+      <tr><td></td><td>[Member 4: Full Name]</td></tr>
+      <tr><td>Instructor:</td><td>[Instructor's Name]</td></tr>
+    </table>
+  </div>
+  <div class="course">1st Semester, A.Y. 2026–2027<br>December 2026</div>
+</section>
+
+<!-- ======================= TOC ======================= -->
+<section class="major toc">
+  <h2 class="section">Table of Contents</h2>
+  <ol type="none"><li><a href="#overview">I. System Overview</a></li><li><a href="#tech">II. Technologies Used</a></li><li><a href="#pattern">III. Software Design Pattern Implementation</a><ol class='sub'><li>1. Selected Design Pattern</li><li>2. Purpose</li><li>3. Reason for Selection</li><li>4. Implementation</li><li>5. Code Implementation</li><li>6. Architecture Diagram</li><li>7. Benefits and Limitations</li></ol></li><li><a href="#docker-arch">IV. Docker Architecture</a></li><li><a href="#docker-impl">V. Docker Implementation</a></li><li><a href="#testing">VI. Testing Results</a></li><li><a href="#screenshots">VII. Screenshots</a></li><li><a href="#devops">VIII. Docker in DevOps, CI/CD and Microservices</a></li><li><a href="#adv">IX. Advantages and Limitations of Docker</a></li><li><a href="#conclusion">X. Conclusion</a></li><li><a href="#appendix">Appendix</a></li></ol>
+</section>
+
+<!-- ======================= I ======================= -->
+<section class="major" id="overview">
+<h2 class="section">I. System Overview</h2>
+<h3>Purpose</h3>
+<p>The <b>Inventory Management System</b> is a web application for recording and monitoring the stock of an organization's products. It keeps an up-to-date quantity for every product by recording every stock movement (Stock In, Stock Out and Adjustment) as a transaction, warns users when products reach their reorder level, and reports the total value of the inventory. The whole system (web application and database) runs in Docker containers orchestrated by Docker Compose, so it can be started on any machine with a single command.</p>
+<h3>Features</h3>
+<ul>
+  <li><b>Authentication:</b> login/logout using Django's authentication system. Every inventory page requires a logged-in user; anonymous visitors are redirected to the login page.</li>
+  <li><b>Dashboard:</b> total products, total categories, total stock value (Σ quantity × unit price, shown in ₱), number and list of low-stock products, and the 10 most recent transactions.</li>
+  <li><b>Categories:</b> create, list, edit and delete. A category that still has products cannot be deleted; the user sees a friendly error message.</li>
+  <li><b>Suppliers:</b> create, list, edit and delete (name, contact person, phone, email, address).</li>
+  <li><b>Products:</b> create, view, edit and delete (unique SKU, name, description, category, optional supplier, unit price, reorder level). Quantity cannot be edited directly; it changes only through stock transactions. An optional opening stock on creation is recorded as a Stock In. The list supports search by name/SKU, filtering by category, a "Low stock only" toggle, highlighted low-stock rows and pagination (10 per page).</li>
+  <li><b>Stock transactions:</b> Stock In, Stock Out and Adjustment (signed ±). Each transaction stores the product, type, quantity, resulting balance, remarks, the user who performed it and the date/time. Quantity updates are atomic (<code>transaction.atomic</code> + <code>select_for_update</code>). A Stock Out that would make the quantity negative is rejected with a validation error. The history page can be filtered by product and type; each product page shows its own history.</li>
+  <li><b>Feedback:</b> Django messages confirm every action (success, warning for low stock, error).</li>
+  <li><b>Django admin:</b> all four models (Category, Supplier, Product, StockTransaction) are registered.</li>
+  <li><b>Sample data:</b> the <code>seed_inventory</code> management command creates 5 categories, 3 suppliers, 15 products and their transactions. It is idempotent.</li>
+</ul>
+<h3>Users</h3>
+<table>
+  <thead><tr><th>User</th><th>Access</th></tr></thead>
+  <tbody>
+    <tr><td><b>Inventory staff</b> (any authenticated user)</td><td>Dashboard, categories, suppliers, products, stock transactions and history.</td></tr>
+    <tr><td><b>Administrator</b> (superuser created automatically from <code>DJANGO_SUPERUSER_*</code> environment variables)</td><td>Everything above, plus the Django admin site (<code>/admin/</code>) to manage user accounts and all records.</td></tr>
+  </tbody>
+</table>
+<h3>Data Model</h3>
+<div class="mermaid">
+erDiagram
+    CATEGORY ||--o{ PRODUCT : "has (PROTECT)"
+    SUPPLIER |o--o{ PRODUCT : "supplies (SET_NULL)"
+    PRODUCT ||--o{ STOCK_TRANSACTION : "has (CASCADE)"
+    USER |o--o{ STOCK_TRANSACTION : "performed_by"
+    CATEGORY { string name UK
+              text description }
+    SUPPLIER { string name UK
+              string contact_person
+              string phone
+              string email
+              text address }
+    PRODUCT { string sku UK
+             string name
+             decimal unit_price
+             int quantity
+             int reorder_level
+             datetime created_at
+             datetime updated_at }
+    STOCK_TRANSACTION { string transaction_type
+                       int quantity
+                       int balance_after
+                       string remarks
+                       datetime created_at }
+</div>
+</section>
+
+<!-- ======================= II ======================= -->
+<section class="major" id="tech">
+<h2 class="section">II. Technologies Used</h2>
+<p>Versions below are the ones actually installed in the running containers and on the development machine (from <code>pip freeze</code>, <code>postgres --version</code>, <code>docker --version</code>, <code>docker compose version</code> and <code>git --version</code>).</p>
+<table>
+  <thead><tr><th>Technology</th><th>Version</th><th>Role in the project</th></tr></thead>
+  <tbody><tr><td><b>Python</b></td><td>3.12.16</td><td>Programming language (inside the <code>python:3.12-slim</code> image)</td></tr><tr><td><b>Django</b></td><td>5.2.20</td><td>Web framework: ORM, auth, admin, templates, forms, messages</td></tr><tr><td><b>PostgreSQL</b></td><td>16.16</td><td>Relational database (<code>postgres:16-alpine</code> image)</td></tr><tr><td><b>psycopg</b></td><td>3.3.10</td><td>PostgreSQL driver for Python (psycopg 3)</td></tr><tr><td><b>Gunicorn</b></td><td>23.0.0</td><td>Production WSGI HTTP server, 3 worker processes</td></tr><tr><td><b>WhiteNoise</b></td><td>6.12.0</td><td>Serves static files directly from Django/Gunicorn</td></tr><tr><td><b>Bootstrap</b></td><td>5.3.3 (CDN)</td><td>Responsive UI framework; Bootstrap Icons 1.11.3</td></tr><tr><td><b>Docker Engine</b></td><td>29.10.1</td><td>Builds images and runs containers (Docker Desktop on Windows, WSL 2)</td></tr><tr><td><b>Docker Compose</b></td><td>v5.8.1</td><td>Defines and runs the 2-service application</td></tr><tr><td><b>Git / GitHub</b></td><td>2.56.0</td><td>Version control and remote repository</td></tr></tbody>
+</table>
+<div class="code-title">requirements.txt</div><pre><code class="language-plaintext">Django&gt;=5.2,&lt;6.0
+psycopg[binary]&gt;=3.2,&lt;4.0
+gunicorn&gt;=23.0,&lt;24.0
+whitenoise&gt;=6.7,&lt;7.0
+</code></pre>
+</section>
+
+<!-- ======================= III ======================= -->
+<section class="major" id="pattern">
+<h2 class="section">III. Software Design Pattern Implementation</h2>
+
+<h3>1. Selected Design Pattern</h3>
+<p>The system uses the <b>Repository Pattern</b>, combined with a <b>Service Layer</b> and <b>Dependency Injection</b>. A repository is an object that sits between the business logic and the data source and behaves like an in-memory collection of domain objects: callers ask it to <i>get</i>, <i>add</i>, <i>update</i> or <i>delete</i> entities (plus domain-specific queries such as "products at or below their reorder level") without knowing how or where the data is stored.</p>
+
+<h3>2. Purpose</h3>
+<ul>
+  <li><b>Separation of concerns:</b> views handle HTTP, <code>InventoryService</code> holds the business rules, repositories handle data access.</li>
+  <li><b>Centralized data access:</b> every Django ORM query of the application lives in one package, <code>inventory/repositories/</code>.</li>
+  <li><b>Decoupling:</b> the service depends on abstract repository interfaces, not on Django models or PostgreSQL.</li>
+  <li><b>Testability:</b> the business rules can be tested with in-memory fake repositories, without a database.</li>
+</ul>
+
+<h3>3. Reason for Selection</h3>
+<p>An inventory system is mostly <b>business rules applied to stored data</b>. Without a pattern, these rules would be scattered across views as direct <code>Product.objects…</code> calls, duplicated, and hard to test. The Repository Pattern gives each rule a single home and keeps the rules independent of the database:</p>
+<table>
+  <thead><tr><th>Business rule</th><th>Where it is implemented</th></tr></thead>
+  <tbody>
+    <tr><td>Stock can never go below zero</td><td><code>InventoryService._record()</code></td></tr>
+    <tr><td>Stock changes are atomic and safe under concurrent requests</td><td><code>InventoryService._record()</code> (atomic unit of work) + <code>ProductRepository.get_for_update()</code> (row lock)</td></tr>
+    <tr><td>A category that still has products cannot be deleted</td><td><code>InventoryService.delete_category()</code></td></tr>
+    <tr><td>Low stock = quantity ≤ reorder level</td><td><code>InventoryService.is_low_stock()</code> / <code>ProductRepository.get_low_stock()</code></td></tr>
+    <tr><td>Quantity only changes through transactions</td><td><code>InventoryService.update_product()</code> / <code>create_product()</code> drop <code>quantity</code></td></tr>
+  </tbody>
+</table>
+<p>The pattern also fits Django naturally: the ORM already provides the model layer, and repositories wrap it behind a clean interface.</p>
+
+<h3>4. Implementation</h3>
+<pre><code class="language-plaintext">inventory/
+├── models.py                     # data model only
+├── constants.py                  # transaction types (plain Python, no ORM)
+├── repositories/                 # ← the ONLY place that uses the Django ORM
+│   ├── base.py                   # BaseRepository (ABC) + DjangoRepository (generic ORM implementation)
+│   ├── category_repository.py    # CategoryRepository (abstract) + DjangoCategoryRepository
+│   ├── supplier_repository.py    # SupplierRepository (abstract) + DjangoSupplierRepository
+│   ├── product_repository.py     # ProductRepository (abstract) + DjangoProductRepository
+│   └── transaction_repository.py # TransactionRepository (abstract) + DjangoTransactionRepository
+├── services/
+│   ├── __init__.py               # get_inventory_service(): wires Django repositories (composition root)
+│   ├── exceptions.py             # InsufficientStockError, CategoryInUseError, NotFoundError, ...
+│   └── inventory_service.py      # InventoryService: business logic, repositories injected
+├── views.py                      # HTTP only → calls the service
+└── tests/
+    ├── fakes.py                  # in-memory fake repositories
+    ├── test_services.py          # service tested with fakes (no database)
+    ├── test_repositories.py      # Django repositories against the database
+    ├── test_views.py             # login required, pages and forms
+    └── test_seed.py              # seed command is idempotent</code></pre>
+<p><b>Request flow for a Stock Out:</b> (1) <code>views.transaction_create</code> validates the form; (2) it calls <code>get_inventory_service().record_transaction("OUT", …)</code>; (3) the service opens an atomic unit of work and asks <code>ProductRepository.get_for_update()</code> for the row-locked product; (4) it checks that the new quantity is not negative; (5) it calls <code>products.update()</code> and <code>transactions.add()</code>; (6) the Django repositories translate these into SQL on PostgreSQL. If the rule fails, <code>InsufficientStockError</code> is raised, nothing is saved, and the view shows the message on the form.</p>
+<p class="note"><b>Verified:</b> an automated search of <code>views.py</code> and <code>services/</code> for <code>.objects</code>, <code>select_for_update</code>, <code>.aggregate(</code> and <code>.annotate(</code> found <b>0</b> occurrences. All 14 <code>.objects</code> usages are inside <code>inventory/repositories/</code>.</p>
+
+<h3>5. Code Implementation</h3>
+<p>All snippets below are copied directly from the current source files.</p>
+
+<h4>5.1 Abstract repository interface</h4>
+<div class="code-title">inventory/repositories/base.py</div><pre><code class="language-python">class BaseRepository(ABC, Generic[T]):
+    &quot;&quot;&quot;Abstract, storage-agnostic collection of entities of type ``T``.&quot;&quot;&quot;
+
+    @abstractmethod
+    def get_by_id(self, entity_id: int) -&gt; Optional[T]:
+        &quot;&quot;&quot;Return the entity with this primary key, or ``None`` if missing.&quot;&quot;&quot;
+
+    @abstractmethod
+    def get_all(self) -&gt; Iterable[T]:
+        &quot;&quot;&quot;Return all entities.&quot;&quot;&quot;
+
+    @abstractmethod
+    def add(self, data: dict[str, Any]) -&gt; T:
+        &quot;&quot;&quot;Create, persist and return a new entity built from ``data``.&quot;&quot;&quot;
+
+    @abstractmethod
+    def update(self, entity: T, data: dict[str, Any]) -&gt; T:
+        &quot;&quot;&quot;Apply ``data`` to ``entity``, persist it and return it.&quot;&quot;&quot;
+
+    @abstractmethod
+    def delete(self, entity: T) -&gt; None:
+        &quot;&quot;&quot;Remove ``entity`` from the store.&quot;&quot;&quot;</code></pre>
+<div class="explain"><code>BaseRepository</code> is a pure-Python abstract base class (<code>ABC</code>) with <b>no Django import</b>. It is the contract every repository (real or fake) must fulfil: <code>get_by_id</code>, <code>get_all</code>, <code>add</code>, <code>update</code>, <code>delete</code>. Because the methods are <code>@abstractmethod</code>, a class that forgets one cannot even be instantiated.</div>
+
+<h4>5.2 Generic Django implementation</h4>
+<div class="code-title">inventory/repositories/base.py</div><pre><code class="language-python">class DjangoRepository(BaseRepository[T]):
+    &quot;&quot;&quot;Generic Django ORM implementation of :class:`BaseRepository`.
+
+    Subclasses set ``model`` and may override :meth:`get_queryset` to add
+    ``select_related`` / annotations.
+    &quot;&quot;&quot;
+
+    model: Any = None
+
+    def get_queryset(self):
+        return self.model.objects.all()
+
+    def get_by_id(self, entity_id: int) -&gt; Optional[T]:
+        return self.get_queryset().filter(pk=entity_id).first()
+
+    def get_all(self):
+        return self.get_queryset()
+
+    def add(self, data: dict[str, Any]) -&gt; T:
+        return self.model.objects.create(**data)
+
+    def update(self, entity: T, data: dict[str, Any]) -&gt; T:
+        for field, value in data.items():
+            setattr(entity, field, value)
+        entity.save()
+        return entity
+
+    def delete(self, entity: T) -&gt; None:
+        entity.delete()
+
+    def count(self) -&gt; int:
+        return self.model.objects.count()</code></pre>
+<div class="explain"><code>DjangoRepository</code> implements the generic CRUD methods once, on top of any Django model (<code>model</code> attribute). Concrete repositories reuse it and only override <code>get_queryset()</code> to add <code>select_related</code> or annotations.</div>
+
+<h4>5.3 Product repository: interface and implementation</h4>
+<div class="code-title">inventory/repositories/product_repository.py</div><pre><code class="language-python">class ProductRepository(BaseRepository[Any]):
+    &quot;&quot;&quot;Contract for storing, searching and locking products.&quot;&quot;&quot;
+
+    @abstractmethod
+    def search(self, query: str = &quot;&quot;, category_id: Optional[int] = None, low_stock_only: bool = False) -&gt; Iterable[Any]:
+        &quot;&quot;&quot;Products whose name or SKU contains ``query``, optionally filtered.&quot;&quot;&quot;
+
+    @abstractmethod
+    def get_low_stock(self) -&gt; Iterable[Any]:
+        &quot;&quot;&quot;Products whose quantity is at or below their reorder level.&quot;&quot;&quot;
+
+    @abstractmethod
+    def total_stock_value(self) -&gt; Decimal:
+        &quot;&quot;&quot;Sum of ``quantity * unit_price`` over all products.&quot;&quot;&quot;
+
+    @abstractmethod
+    def get_for_update(self, product_id: int) -&gt; Optional[Any]:
+        &quot;&quot;&quot;Fetch a product and lock its row until the current transaction ends.&quot;&quot;&quot;
+
+    @abstractmethod
+    def get_by_sku(self, sku: str) -&gt; Optional[Any]:
+        &quot;&quot;&quot;Return the product with this SKU, or ``None``.&quot;&quot;&quot;
+
+    @abstractmethod
+    def count(self) -&gt; int:
+        &quot;&quot;&quot;Total number of products.&quot;&quot;&quot;
+
+    @abstractmethod
+    def count_by_category(self, category_id: int) -&gt; int:
+        &quot;&quot;&quot;Number of products that belong to the given category.&quot;&quot;&quot;</code></pre>
+<div class="code-title">inventory/repositories/product_repository.py</div><pre><code class="language-python">class DjangoProductRepository(DjangoRepository[Product], ProductRepository):
+    model = Product
+
+    def get_queryset(self):
+        return Product.objects.select_related(&quot;category&quot;, &quot;supplier&quot;).order_by(&quot;name&quot;)
+
+    def search(self, query: str = &quot;&quot;, category_id: Optional[int] = None, low_stock_only: bool = False):
+        qs = self.get_queryset()
+        if query:
+            qs = qs.filter(Q(name__icontains=query) | Q(sku__icontains=query))
+        if category_id:
+            qs = qs.filter(category_id=category_id)
+        if low_stock_only:
+            qs = qs.filter(quantity__lte=F(&quot;reorder_level&quot;))
+        return qs
+
+    def get_low_stock(self):
+        return self.get_queryset().filter(quantity__lte=F(&quot;reorder_level&quot;)).order_by(&quot;quantity&quot;, &quot;name&quot;)
+
+    def total_stock_value(self) -&gt; Decimal:
+        value_expr = ExpressionWrapper(
+            F(&quot;quantity&quot;) * F(&quot;unit_price&quot;), output_field=DecimalField(max_digits=16, decimal_places=2)
+        )
+        total = Product.objects.aggregate(total=Sum(value_expr))[&quot;total&quot;]
+        return Decimal(total or 0).quantize(Decimal(&quot;0.01&quot;))
+
+    def get_for_update(self, product_id: int) -&gt; Optional[Product]:
+        # SELECT ... FOR UPDATE: must run inside transaction.atomic().
+        # No select_related here: PostgreSQL can&#x27;t lock the nullable side of an outer join.
+        return Product.objects.select_for_update().filter(pk=product_id).first()
+
+    def get_by_sku(self, sku: str) -&gt; Optional[Product]:
+        return Product.objects.filter(sku__iexact=sku).first()
+
+    def count_by_category(self, category_id: int) -&gt; int:
+        return Product.objects.filter(category_id=category_id).count()</code></pre>
+<div class="explain"><code>ProductRepository</code> adds product-specific operations to the contract. <code>DjangoProductRepository</code> inherits the generic CRUD from <code>DjangoRepository</code> <b>and</b> the contract from <code>ProductRepository</code>. All ORM details (<code>Q</code> objects for search, <code>F("reorder_level")</code> for low stock, <code>aggregate(Sum(quantity × unit_price))</code> for the stock value, and <code>select_for_update()</code> for row locking) stay inside this class.</div>
+
+<h4>5.4 Other repositories (examples)</h4>
+<div class="code-title">inventory/repositories/category_repository.py</div><pre><code class="language-python">class DjangoCategoryRepository(DjangoRepository[Category], CategoryRepository):
+    model = Category
+
+    def get_queryset(self):
+        # Each category carries its product count for the list page.
+        return Category.objects.annotate(product_count=Count(&quot;products&quot;)).order_by(&quot;name&quot;)
+
+    def get_by_name(self, name: str) -&gt; Optional[Category]:
+        return Category.objects.filter(name__iexact=name).first()</code></pre>
+<div class="code-title">inventory/repositories/transaction_repository.py</div><pre><code class="language-python">class DjangoTransactionRepository(DjangoRepository[StockTransaction], TransactionRepository):
+    model = StockTransaction
+
+    def get_queryset(self):
+        return StockTransaction.objects.select_related(&quot;product&quot;, &quot;performed_by&quot;).order_by(&quot;-created_at&quot;, &quot;-id&quot;)
+
+    def get_recent(self, limit: int = 10):
+        return self.get_queryset()[:limit]
+
+    def filter(self, product_id: Optional[int] = None, transaction_type: Optional[str] = None):
+        qs = self.get_queryset()
+        if product_id:
+            qs = qs.filter(product_id=product_id)
+        if transaction_type:
+            qs = qs.filter(transaction_type=transaction_type)
+        return qs</code></pre>
+<div class="explain">The category repository annotates each category with its product count for the list page; the transaction repository provides <code>get_recent(limit)</code> for the dashboard and <code>filter(product_id, transaction_type)</code> for the history page.</div>
+
+<h4>5.5 Service: dependency injection through the constructor</h4>
+<div class="code-title">inventory/services/inventory_service.py: InventoryService.__init__</div><pre><code class="language-python">def __init__(
+    self,
+    category_repository: CategoryRepository,
+    supplier_repository: SupplierRepository,
+    product_repository: ProductRepository,
+    transaction_repository: TransactionRepository,
+    atomic: Callable[[], ContextManager] = nullcontext,</code></pre>
+<div class="explain">The service receives its four repositories and an <code>atomic</code> unit-of-work factory as constructor arguments. The type hints are the <b>abstract</b> interfaces; the service never knows whether it got Django repositories or fakes. The default <code>atomic=nullcontext</code> lets tests run without a database.</div>
+
+<h4>5.6 Service: business rules</h4>
+<div class="code-title">inventory/services/inventory_service.py: record_stock_out</div><pre><code class="language-python">def record_stock_out(self, product_id: int, quantity: int, user: Any = None, remarks: str = &quot;&quot;) -&gt; Any:
+    if quantity &lt;= 0:
+        raise InvalidQuantityError(&quot;Stock Out quantity must be greater than zero.&quot;)
+    return self._record(product_id, STOCK_OUT, quantity, -quantity, user, remarks)</code></pre>
+<div class="code-title">inventory/services/inventory_service.py: _record</div><pre><code class="language-python">def _record(self, product_id: int, transaction_type: str, quantity: int, delta: int, user: Any, remarks: str):
+    &quot;&quot;&quot;Lock the product row, apply the change and log the movement, all in
+    one atomic unit of work, so concurrent requests can&#x27;t corrupt stock.&quot;&quot;&quot;
+    with self._atomic():
+        product = self._require(self.products.get_for_update(product_id), &quot;Product&quot;, product_id)
+        new_quantity = product.quantity + delta
+        if new_quantity &lt; 0:
+            label = TRANSACTION_TYPE_LABELS[transaction_type]
+            raise InsufficientStockError(
+                f&quot;Insufficient stock for {product.name}: only {product.quantity} available, &quot;
+                f&quot;{label} of {abs(delta)} would leave {new_quantity}.&quot;
+            )
+        self.products.update(product, {&quot;quantity&quot;: new_quantity})
+        return self.transactions.add(
+            {
+                &quot;product&quot;: product,
+                &quot;transaction_type&quot;: transaction_type,
+                &quot;quantity&quot;: quantity,
+                &quot;balance_after&quot;: new_quantity,
+                &quot;remarks&quot;: remarks or &quot;&quot;,
+                &quot;performed_by&quot;: user if getattr(user, &quot;is_authenticated&quot;, False) else None,
+            }
+        )</code></pre>
+<div class="explain"><code>_record()</code> is shared by Stock In, Stock Out and Adjustment. Inside one atomic unit of work it locks the product row (<code>get_for_update</code>), computes the new quantity, <b>rejects any negative result</b> with <code>InsufficientStockError</code>, updates the product and logs the transaction with the resulting balance. It only calls repository methods.</div>
+<div class="code-title">inventory/services/inventory_service.py: delete_category</div><pre><code class="language-python">def delete_category(self, category_id: int) -&gt; None:
+    &quot;&quot;&quot;Rule: a category that still has products cannot be deleted.&quot;&quot;&quot;
+    category = self.get_category(category_id)
+    product_count = self.products.count_by_category(category_id)
+    if product_count &gt; 0:
+        raise CategoryInUseError(
+            f&#x27;Cannot delete category &quot;{category.name}&quot;: it still has {product_count} &#x27;
+            f&quot;product(s). Move or delete those products first.&quot;
+        )
+    self.categories.delete(category)</code></pre>
+<div class="explain">The "category in use" rule: the service asks the product repository how many products reference the category and refuses to delete it if the count is greater than zero.</div>
+<div class="code-title">inventory/services/inventory_service.py: get_dashboard_stats</div><pre><code class="language-python">def get_dashboard_stats(self) -&gt; DashboardStats:
+    low_stock = self.get_low_stock_products()
+    return DashboardStats(
+        total_products=self.products.count(),
+        total_categories=self.categories.count(),
+        total_suppliers=self.suppliers.count(),
+        total_stock_value=self.products.total_stock_value(),
+        low_stock_count=len(low_stock),
+        low_stock_products=low_stock,
+        recent_transactions=list(self.transactions.get_recent(self.RECENT_TRANSACTIONS_LIMIT)),
+    )</code></pre>
+
+<h4>5.7 Composition root: wiring the Django repositories</h4>
+<div class="code-title">inventory/services/__init__.py</div><pre><code class="language-python">def get_inventory_service() -&gt; InventoryService:
+    &quot;&quot;&quot;Build an InventoryService backed by the Django ORM repositories.&quot;&quot;&quot;
+    from django.db import transaction
+
+    from ..repositories import (
+        DjangoCategoryRepository,
+        DjangoProductRepository,
+        DjangoSupplierRepository,
+        DjangoTransactionRepository,
+    )
+
+    return InventoryService(
+        category_repository=DjangoCategoryRepository(),
+        supplier_repository=DjangoSupplierRepository(),
+        product_repository=DjangoProductRepository(),
+        transaction_repository=DjangoTransactionRepository(),
+        atomic=transaction.atomic,
+    )</code></pre>
+<div class="explain">This is the <b>only</b> place where concrete Django repositories are chosen and injected, together with Django's <code>transaction.atomic</code>. Replacing the persistence technology would mean writing new repository classes and changing only this function.</div>
+
+<h4>5.8 Views call only the service</h4>
+<div class="code-title">inventory/views.py</div><pre><code class="language-python">@login_required
+def dashboard(request):
+    stats = get_inventory_service().get_dashboard_stats()
+    return render(request, &quot;inventory/dashboard.html&quot;, {&quot;stats&quot;: stats})</code></pre>
+<div class="code-title">inventory/views.py</div><pre><code class="language-python">@login_required
+def category_delete(request, pk):
+    service = get_inventory_service()
+    category = _get_or_404(service.get_category, pk)
+    if request.method == &quot;POST&quot;:
+        try:
+            service.delete_category(pk)
+        except CategoryInUseError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, f&#x27;Category &quot;{category.name}&quot; was deleted.&#x27;)
+        return redirect(&quot;inventory:category_list&quot;)
+    return render(request, &quot;inventory/confirm_delete.html&quot;, {&quot;object&quot;: category, &quot;object_type&quot;: &quot;category&quot;,
+                                                              &quot;cancel_url&quot;: &quot;inventory:category_list&quot;})</code></pre>
+<div class="code-title">inventory/views.py</div><pre><code class="language-python">@login_required
+def transaction_create(request):
+    service = get_inventory_service()
+    initial = {}
+    if request.GET.get(&quot;type&quot;) in TRANSACTION_TYPE_LABELS:
+        initial[&quot;transaction_type&quot;] = request.GET[&quot;type&quot;]
+    if _int_or_none(request.GET.get(&quot;product&quot;)):
+        initial[&quot;product&quot;] = int(request.GET[&quot;product&quot;])
+
+    form = StockTransactionForm(request.POST or None, initial=initial, products=service.list_products())
+    if request.method == &quot;POST&quot; and form.is_valid():
+        data = form.cleaned_data
+        try:
+            txn = service.record_transaction(
+                data[&quot;transaction_type&quot;], data[&quot;product&quot;].pk, data[&quot;quantity&quot;],
+                user=request.user, remarks=data[&quot;remarks&quot;],
+            )
+        except InventoryError as exc:
+            # e.g. InsufficientStockError: show it on the form, nothing is saved.
+            form.add_error(&quot;quantity&quot;, str(exc))
+        else:
+            product = service.get_product(data[&quot;product&quot;].pk)
+            messages.success(
+                request,
+                f&quot;{TRANSACTION_TYPE_LABELS[txn.transaction_type]} of {abs(txn.quantity)} recorded for &quot;
+                f&quot;{product.name}. New quantity: {product.quantity}.&quot;,
+            )
+            if service.is_low_stock(product):
+                messages.warning(request, f&quot;{product.name} is low on stock (reorder level {product.reorder_level}).&quot;)
+            next_url = request.POST.get(&quot;next&quot;)
+            if next_url == &quot;product&quot;:
+                return redirect(&quot;inventory:product_detail&quot;, pk=product.pk)
+            return redirect(&quot;inventory:transaction_list&quot;)
+
+    title = TRANSACTION_TYPE_LABELS.get(initial.get(&quot;transaction_type&quot;), &quot;Record Stock Transaction&quot;)
+    return render(request, &quot;inventory/transaction_form.html&quot;, {
+        &quot;form&quot;: form, &quot;title&quot;: title,
+        &quot;next&quot;: &quot;product&quot; if initial.get(&quot;product&quot;) else &quot;&quot;,
+    })</code></pre>
+<div class="explain">The views deal only with HTTP concerns: reading the request, validating forms, calling <code>get_inventory_service()</code>, translating service exceptions into messages or form errors, and rendering or redirecting. There is no <code>Model.objects</code> call in <code>views.py</code>.</div>
+
+<h4>5.9 Proof of decoupling: fake repositories in tests</h4>
+<div class="code-title">inventory/tests/fakes.py</div><pre><code class="language-python">class FakeProductRepository(InMemoryRepository, ProductRepository):
+    def _prepare(self, entity):
+        entity.quantity = getattr(entity, &quot;quantity&quot;, 0)
+        entity.reorder_level = getattr(entity, &quot;reorder_level&quot;, 10)
+        entity.unit_price = Decimal(getattr(entity, &quot;unit_price&quot;, 0))
+
+    def search(self, query=&quot;&quot;, category_id=None, low_stock_only=False):
+        result = self.get_all()
+        if query:
+            q = query.lower()
+            result = [p for p in result if q in p.name.lower() or q in p.sku.lower()]
+        if category_id:
+            result = [p for p in result if p.category.id == category_id]
+        if low_stock_only:
+            result = [p for p in result if p.quantity &lt;= p.reorder_level]
+        return result
+
+    def get_low_stock(self):
+        return [p for p in self.get_all() if p.quantity &lt;= p.reorder_level]
+
+    def total_stock_value(self):
+        return sum((p.unit_price * p.quantity for p in self.get_all()), Decimal(&quot;0.00&quot;))
+
+    def get_for_update(self, product_id):
+        return self.get_by_id(product_id)
+
+    def get_by_sku(self, sku):
+        return next((p for p in self.get_all() if p.sku.lower() == sku.lower()), None)
+
+    def count_by_category(self, category_id):
+        return sum(1 for p in self.get_all() if p.category.id == category_id)</code></pre>
+<div class="code-title">inventory/tests/test_services.py: InventoryServiceTests.setUp</div><pre><code class="language-python">def setUp(self):
+    self.service = InventoryService(
+        category_repository=FakeCategoryRepository(),
+        supplier_repository=FakeSupplierRepository(),
+        product_repository=FakeProductRepository(),
+        transaction_repository=FakeTransactionRepository(),
+    )
+    self.category = self.service.create_category({&quot;name&quot;: &quot;Networking&quot;, &quot;description&quot;: &quot;&quot;})
+    self.product = self.service.create_product({
+        &quot;sku&quot;: &quot;RT-001&quot;, &quot;name&quot;: &quot;Router&quot;, &quot;category&quot;: self.category, &quot;supplier&quot;: None,
+        &quot;unit_price&quot;: Decimal(&quot;1000.00&quot;), &quot;reorder_level&quot;: 5,
+    })</code></pre>
+<div class="code-title">inventory/tests/test_services.py</div><pre><code class="language-python">def test_stock_out_below_zero_raises_error_and_changes_nothing(self):
+    self.service.record_stock_in(self.product.id, 3)
+    with self.assertRaises(InsufficientStockError):
+        self.service.record_stock_out(self.product.id, 4)
+    self.assertEqual(self.product.quantity, 3)
+    self.assertEqual(self.service.transactions.count(), 1)  # only the stock in</code></pre>
+<div class="code-title">inventory/tests/test_services.py</div><pre><code class="language-python">def test_category_with_products_cannot_be_deleted(self):
+    with self.assertRaises(CategoryInUseError):
+        self.service.delete_category(self.category.id)
+    self.assertIsNotNone(self.service.categories.get_by_id(self.category.id))</code></pre>
+<div class="explain"><code>FakeProductRepository</code> implements the same <code>ProductRepository</code> interface with plain Python lists. The service tests inject these fakes. They extend Django's <code>SimpleTestCase</code>, which <b>raises an error on any database query</b>, so the fact that they pass proves that <code>InventoryService</code> contains no ORM access.</div>
+
+<h3>6. Architecture Diagram</h3>
+<h4>6.1 Layered architecture</h4>
+<div class="mermaid">
+flowchart TD
+    B["Browser"] -->|HTTP| V["Views<br/>views.py"]
+    V -->|calls| S["InventoryService<br/>business rules"]
+    S -->|depends on abstractions| I["Repository interfaces (ABC)<br/>CategoryRepository · SupplierRepository<br/>ProductRepository · TransactionRepository"]
+    I -.implemented by.-> D["Django repositories<br/>DjangoCategoryRepository · DjangoSupplierRepository<br/>DjangoProductRepository · DjangoTransactionRepository"]
+    I -.implemented by in tests.-> F["Fake in-memory repositories"]
+    D -->|Django ORM| M["Models<br/>Category · Supplier · Product · StockTransaction"]
+    M -->|SQL via psycopg| P[("PostgreSQL 16")]
+    C["get_inventory_service()<br/>composition root"] -.injects Django repositories.-> S
+</div>
+<h4>6.2 Class diagram</h4>
+<div class="mermaid">
+classDiagram
+    direction TB
+    class BaseRepository {
+        &lt;&lt;abstract&gt;&gt;
+        +get_by_id(entity_id)
+        +get_all()
+        +add(data)
+        +update(entity, data)
+        +delete(entity)
+    }
+    class DjangoRepository {
+        +model
+        +get_queryset()
+        +count()
+    }
+    class ProductRepository {
+        &lt;&lt;abstract&gt;&gt;
+        +search(query, category_id, low_stock_only)
+        +get_low_stock()
+        +total_stock_value()
+        +get_for_update(product_id)
+        +get_by_sku(sku)
+        +count_by_category(category_id)
+    }
+    class CategoryRepository {
+        &lt;&lt;abstract&gt;&gt;
+        +get_by_name(name)
+        +count()
+    }
+    class SupplierRepository {
+        &lt;&lt;abstract&gt;&gt;
+        +get_by_name(name)
+        +count()
+    }
+    class TransactionRepository {
+        &lt;&lt;abstract&gt;&gt;
+        +get_recent(limit)
+        +filter(product_id, transaction_type)
+    }
+    class InventoryService {
+        +record_stock_in()
+        +record_stock_out()
+        +record_adjustment()
+        +delete_category()
+        +get_dashboard_stats()
+        -_record()
+    }
+    BaseRepository <|-- DjangoRepository
+    BaseRepository <|-- ProductRepository
+    BaseRepository <|-- CategoryRepository
+    BaseRepository <|-- SupplierRepository
+    BaseRepository <|-- TransactionRepository
+    DjangoRepository <|-- DjangoProductRepository
+    ProductRepository <|-- DjangoProductRepository
+    DjangoRepository <|-- DjangoCategoryRepository
+    CategoryRepository <|-- DjangoCategoryRepository
+    DjangoRepository <|-- DjangoSupplierRepository
+    SupplierRepository <|-- DjangoSupplierRepository
+    DjangoRepository <|-- DjangoTransactionRepository
+    TransactionRepository <|-- DjangoTransactionRepository
+    ProductRepository <|.. FakeProductRepository
+    InventoryService o-- ProductRepository
+    InventoryService o-- CategoryRepository
+    InventoryService o-- SupplierRepository
+    InventoryService o-- TransactionRepository
+</div>
+
+<h3>7. Benefits and Limitations</h3>
+<h4>Benefits</h4>
+<ul>
+  <li><b>Separation of concerns:</b> each layer has one responsibility; code is easier to read, review and maintain.</li>
+  <li><b>Testability:</b> the 14 service tests run against in-memory fakes with no database.</li>
+  <li><b>Single source of truth for queries:</b> optimizations such as <code>select_related</code> and <code>annotate(Count(...))</code> are written once.</li>
+  <li><b>Swappable persistence:</b> changing the database or ORM affects only <code>repositories/</code> and <code>get_inventory_service()</code>.</li>
+  <li><b>Safer stock handling:</b> locking and atomicity are enforced in one place that no view can bypass.</li>
+  <li><b>Dependency Inversion (SOLID):</b> high-level policy depends on abstractions, not on low-level details.</li>
+</ul>
+<h4>Limitations</h4>
+<ul>
+  <li><b>More code and indirection:</b> an interface and an implementation per entity; for a tiny CRUD app this is boilerplate.</li>
+  <li><b>Leaky abstraction:</b> Django repositories return <code>QuerySet</code>s (used by pagination and form drop-downs), so callers could technically chain ORM calls. The boundary is kept by convention.</li>
+  <li><b>Some Django features bypass it:</b> the Django admin and <code>ModelForm</code> uniqueness validation query the models directly.</li>
+  <li><b>Fakes must be maintained:</b> new repository methods must also be added to the fakes (the ABCs enforce it).</li>
+  <li><b>Learning curve</b> for developers used to putting queries directly in Django views.</li>
+</ul>
+</section>
+
+<!-- ======================= IV ======================= -->
+<section class="major" id="docker-arch">
+<h2 class="section">IV. Docker Architecture</h2>
+<h3>Containerization vs. Virtual Machines</h3>
+<p>A <b>virtual machine</b> virtualizes hardware: a hypervisor runs complete guest operating systems, each with its own kernel. A <b>container</b> virtualizes the operating system: it is an isolated process (Linux namespaces + cgroups) that shares the host kernel and packages only the application and its dependencies. On Windows, Docker Desktop runs these Linux containers inside a lightweight WSL 2 virtual machine.</p>
+<table>
+  <thead><tr><th>Aspect</th><th>Virtual Machine</th><th>Container</th></tr></thead>
+  <tbody>
+    <tr><td>Virtualizes</td><td>Hardware (hypervisor)</td><td>Operating system (shared kernel)</td></tr>
+    <tr><td>Contains</td><td>Full guest OS + app</td><td>App + libraries only</td></tr>
+    <tr><td>Size</td><td>Gigabytes</td><td>Megabytes (our web image: 279 MB)</td></tr>
+    <tr><td>Start-up time</td><td>Minutes</td><td>Seconds</td></tr>
+    <tr><td>Isolation</td><td>Strong (separate kernels)</td><td>Process-level</td></tr>
+    <tr><td>Density per host</td><td>Few</td><td>Many</td></tr>
+    <tr><td>Portability</td><td>Hypervisor-specific images</td><td>Same image on any Docker host</td></tr>
+    <tr><td>Typical use</td><td>Running different OSes, strong isolation</td><td>Packaging and shipping applications/microservices</td></tr>
+  </tbody>
+</table>
+<h3>Docker Components</h3>
+<table>
+  <thead><tr><th>Component</th><th>Description</th><th>In this project</th></tr></thead>
+  <tbody>
+    <tr><td><b>Docker Engine</b></td><td>Client-server application: daemon + REST API + CLI</td><td>Docker Desktop, Engine 29.10.1</td></tr>
+    <tr><td><b>Docker daemon</b> (<code>dockerd</code>)</td><td>Background service that builds images and manages containers, networks and volumes</td><td>Runs inside Docker Desktop's WSL 2 VM</td></tr>
+    <tr><td><b>Docker client</b> (<code>docker</code>)</td><td>CLI that sends commands to the daemon's API</td><td><code>docker build</code>, <code>docker ps</code>, <code>docker compose up</code>…</td></tr>
+    <tr><td><b>Images</b></td><td>Read-only layered templates built from a Dockerfile</td><td><code>inventory-web:latest</code> (279 MB), <code>postgres:16-alpine</code> (435 MB)</td></tr>
+    <tr><td><b>Containers</b></td><td>Running instances of images with a thin writable layer</td><td><code>inventory_web</code>, <code>inventory_db</code></td></tr>
+    <tr><td><b>Registries</b></td><td>Stores from which images are pulled/pushed</td><td>Docker Hub: <code>python:3.12-slim</code>, <code>postgres:16-alpine</code></td></tr>
+    <tr><td><b>Volumes</b></td><td>Persistent storage managed by Docker</td><td><code>inventory_pgdata</code></td></tr>
+    <tr><td><b>Networks</b></td><td>Virtual networks with built-in DNS</td><td><code>inventory_default</code></td></tr>
+  </tbody>
+</table>
+<div class="mermaid">
+flowchart LR
+    subgraph Client
+      CLI["docker CLI<br/>build · run · compose"]
+    end
+    subgraph Host["Docker Host (Docker Desktop / WSL 2)"]
+      D["Docker daemon<br/>dockerd"]
+      I["Images<br/>inventory-web:latest<br/>postgres:16-alpine"]
+      C["Containers<br/>inventory_web · inventory_db"]
+      V[("Volume<br/>inventory_pgdata")]
+      N(["Network<br/>inventory_default"])
+    end
+    R[("Registry<br/>Docker Hub")]
+    CLI -- REST API --> D
+    D --> I --> C
+    D --> V
+    D --> N
+    D <-- pull / push --> R
+</div>
+<h3>System Deployment Diagram</h3>
+<div class="mermaid">
+flowchart LR
+    U["Browser<br/>http://localhost:8000"] -->|"host port 8000 → container port 8000"| W
+    subgraph NET["Compose network: inventory_default"]
+      W["inventory_web<br/>Django + Gunicorn :8000"] -->|"TCP db:5432 (psycopg)"| DB["inventory_db<br/>PostgreSQL 16 :5432"]
+    end
+    DB -->|"/var/lib/postgresql/data"| VOL[("Named volume<br/>inventory_pgdata")]
+</div>
+</section>
+
+<!-- ======================= V ======================= -->
+<section class="major" id="docker-impl">
+<h2 class="section">V. Docker Implementation</h2>
+<h3>Dockerfile</h3>
+<div class="code-title">Dockerfile</div><pre><code class="language-dockerfile"># ---- Base image: small official Python 3.12 image (Debian slim) ----
+FROM python:3.12-slim
+
+# Don&#x27;t write .pyc files; flush stdout/stderr immediately so `docker logs` is live
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# ---- Dependencies first (layer caching) ----
+# This layer is only rebuilt when requirements.txt changes, not on every code edit.
+COPY requirements.txt .
+RUN pip install --upgrade pip &amp;&amp; pip install -r requirements.txt
+
+# ---- Application code ----
+COPY . .
+
+# Strip Windows CRLF line endings (safety net) and make the entrypoint executable,
+# then create an unprivileged user that owns the app directory.
+RUN sed -i &#x27;s/\r$//&#x27; /app/entrypoint.sh \
+    &amp;&amp; chmod +x /app/entrypoint.sh \
+    &amp;&amp; groupadd --system app \
+    &amp;&amp; useradd --system --gid app --home-dir /app --shell /usr/sbin/nologin app \
+    &amp;&amp; mkdir -p /app/staticfiles \
+    &amp;&amp; chown -R app:app /app
+
+# Run as non-root for security
+USER app
+
+# Document the port Gunicorn listens on
+EXPOSE 8000
+
+# entrypoint.sh: wait for DB -&gt; migrate -&gt; collectstatic -&gt; create superuser -&gt; exec CMD
+ENTRYPOINT [&quot;/app/entrypoint.sh&quot;]
+
+# Default command: production WSGI server with 3 worker processes
+CMD [&quot;gunicorn&quot;, &quot;inventory_project.wsgi:application&quot;, &quot;--bind&quot;, &quot;0.0.0.0:8000&quot;, &quot;--workers&quot;, &quot;3&quot;, &quot;--access-logfile&quot;, &quot;-&quot;]
+</code></pre>
+<h4>Line-by-line explanation</h4>
+<table class="df"><thead><tr><th style="width:52%">Instruction</th><th>Explanation</th></tr></thead><tbody><tr><td><pre class="inline"><code class="language-dockerfile">FROM python:3.12-slim</code></pre></td><td>Base image: the official <b>Python 3.12</b> image on minimal Debian (<i>slim</i>), pulled from Docker Hub. Every later instruction adds a layer on top of it.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1</code></pre></td><td>Environment variables baked into the image: <code>PYTHONDONTWRITEBYTECODE=1</code> stops Python writing <code>.pyc</code> files; <code>PYTHONUNBUFFERED=1</code> flushes output immediately so <code>docker logs</code> is live; the two <code>PIP_*</code> settings disable pip's cache and version check for a smaller, quieter build.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">WORKDIR /app</code></pre></td><td>Sets <code>/app</code> as the working directory (created if missing) for all following instructions and for the running container.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">COPY requirements.txt .</code></pre></td><td>Copies <b>only</b> the dependency list first.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">RUN pip install --upgrade pip &amp;&amp; pip install -r requirements.txt</code></pre></td><td>Installs the Python packages. Because this layer depends only on <code>requirements.txt</code>, Docker <b>caches</b> it. Editing application code does not trigger a reinstall, so rebuilds are fast.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">COPY . .</code></pre></td><td>Copies the project source code into <code>/app</code>. <code>.dockerignore</code> excludes <code>.env</code>, <code>.git</code>, <code>.venv</code>, <code>__pycache__</code>, the SQLite file and the docs.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">RUN sed -i &#x27;s/\r$//&#x27; /app/entrypoint.sh \
+    &amp;&amp; chmod +x /app/entrypoint.sh \
+    &amp;&amp; groupadd --system app \
+    &amp;&amp; useradd --system --gid app --home-dir /app --shell /usr/sbin/nologin app \
+    &amp;&amp; mkdir -p /app/staticfiles \
+    &amp;&amp; chown -R app:app /app</code></pre></td><td>One layer that (1) strips Windows CRLF line endings from <code>entrypoint.sh</code> as a safety net, (2) makes it executable, (3) creates an unprivileged system user and group <code>app</code>, and (4) creates <code>/app/staticfiles</code> and gives <code>app</code> ownership of <code>/app</code>.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">USER app</code></pre></td><td>All following commands and the running container use the <b>non-root</b> user <code>app</code>, which limits the impact of a compromise.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">EXPOSE 8000</code></pre></td><td>Documents that the application listens on port <b>8000</b>. Publishing to the host is done by <code>ports: "8000:8000"</code> in compose (or <code>-p</code>).</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">ENTRYPOINT [&quot;/app/entrypoint.sh&quot;]</code></pre></td><td>The start-up script that always runs first: wait for PostgreSQL → <code>migrate</code> → <code>collectstatic</code> → create superuser → <code>exec "$@"</code>.</td></tr><tr><td><pre class="inline"><code class="language-dockerfile">CMD [&quot;gunicorn&quot;, &quot;inventory_project.wsgi:application&quot;, &quot;--bind&quot;, &quot;0.0.0.0:8000&quot;, &quot;--workers&quot;, &quot;3&quot;, &quot;--access-logfile&quot;, &quot;-&quot;]</code></pre></td><td>Default command passed to the entrypoint as <code>"$@"</code>: <b>Gunicorn</b> serving <code>inventory_project.wsgi:application</code> on <code>0.0.0.0:8000</code> with <b>3 workers</b>; <code>--access-logfile -</code> writes request logs to stdout.</td></tr></tbody></table>
+
+<h3>entrypoint.sh</h3>
+<div class="code-title">entrypoint.sh</div><pre><code class="language-bash">#!/bin/sh
+# Container start-up script. Runs before the CMD (gunicorn).
+set -e
+
+# 1. Wait until PostgreSQL accepts connections (the db container may still be starting).
+if [ -n &quot;$POSTGRES_HOST&quot; ]; then
+  echo &quot;Waiting for PostgreSQL at ${POSTGRES_HOST}:${POSTGRES_PORT:-5432}...&quot;
+  python - &lt;&lt;&#x27;PYEOF&#x27;
+import os, sys, time
+import psycopg
+
+params = dict(
+    host=os.environ[&quot;POSTGRES_HOST&quot;],
+    port=os.environ.get(&quot;POSTGRES_PORT&quot;, &quot;5432&quot;),
+    dbname=os.environ.get(&quot;POSTGRES_DB&quot;),
+    user=os.environ.get(&quot;POSTGRES_USER&quot;),
+    password=os.environ.get(&quot;POSTGRES_PASSWORD&quot;),
+    connect_timeout=3,
+)
+for attempt in range(1, 61):
+    try:
+        psycopg.connect(**params).close()
+        print(f&quot;PostgreSQL is ready (attempt {attempt}).&quot;)
+        sys.exit(0)
+    except psycopg.OperationalError as exc:
+        print(f&quot;  not ready yet ({attempt}/60): {str(exc).strip().splitlines()[0]}&quot;)
+        time.sleep(2)
+print(&quot;PostgreSQL did not become ready in time.&quot;, file=sys.stderr)
+sys.exit(1)
+PYEOF
+fi
+
+# 2. Apply database migrations.
+echo &quot;Applying migrations...&quot;
+python manage.py migrate --noinput
+
+# 3. Collect static files (served by WhiteNoise).
+echo &quot;Collecting static files...&quot;
+python manage.py collectstatic --noinput
+
+# 4. Create the admin user from DJANGO_SUPERUSER_* env vars if it doesn&#x27;t exist yet.
+if [ -n &quot;$DJANGO_SUPERUSER_USERNAME&quot; ] &amp;&amp; [ -n &quot;$DJANGO_SUPERUSER_PASSWORD&quot; ]; then
+  if python manage.py createsuperuser --noinput &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;Superuser &#x27;$DJANGO_SUPERUSER_USERNAME&#x27; created.&quot;
+  else
+    echo &quot;Superuser &#x27;$DJANGO_SUPERUSER_USERNAME&#x27; already exists, skipping.&quot;
+  fi
+fi
+
+# 5. Replace this shell with the CMD (gunicorn) so it receives stop signals as PID 1.
+echo &quot;Starting: $*&quot;
+exec &quot;$@&quot;
+</code></pre>
+<div class="explain">Runs every time the web container starts: (1) waits up to 60 × 2 s until PostgreSQL accepts a <code>psycopg</code> connection (the db container may still be initializing); (2) applies migrations; (3) collects static files for WhiteNoise; (4) creates the superuser from <code>DJANGO_SUPERUSER_*</code> if it doesn't exist; (5) <code>exec "$@"</code> replaces the shell with Gunicorn so it runs as PID 1 and receives the stop signal from <code>docker stop</code>. <code>.gitattributes</code> forces LF line endings for <code>*.sh</code> so the script works when cloned on Windows.</div>
+
+<h3>docker-compose.yml</h3>
+<div class="code-title">docker-compose.yml</div><pre><code class="language-yaml"># Inventory Management System: 2 services (Django web app + PostgreSQL)
+# Usage:  docker compose up --build -d
+name: inventory
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: inventory_db
+    env_file: .env                     # POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # named volume -&gt; data survives container removal
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}&quot;]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build: .
+    image: inventory-web:latest
+    container_name: inventory_web
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db                # service name = hostname on the compose network
+      POSTGRES_PORT: &quot;5432&quot;
+    ports:
+      - &quot;8000:8000&quot;                    # host:container
+    depends_on:
+      db:
+        condition: service_healthy     # start web only after pg_isready succeeds
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+</code></pre>
+<table>
+  <thead><tr><th>Setting</th><th>Explanation</th></tr></thead>
+  <tbody>
+    <tr><td><code>name: inventory</code></td><td>Project name: prefixes the network (<code>inventory_default</code>) and volume (<code>inventory_pgdata</code>).</td></tr>
+    <tr><td><code>services: db, web</code></td><td>Two services: PostgreSQL (official image) and the Django application (built from our Dockerfile).</td></tr>
+    <tr><td><code>container_name</code></td><td>Fixed names <code>inventory_db</code> and <code>inventory_web</code> for easy <code>docker</code> commands.</td></tr>
+    <tr><td><code>env_file: .env</code></td><td>Loads configuration and credentials from <code>.env</code> into both containers.</td></tr>
+    <tr><td><code>environment: POSTGRES_HOST: db</code></td><td>Django connects to the host name <code>db</code>, the service name resolved by Docker's DNS.</td></tr>
+    <tr><td><code>volumes: pgdata:/var/lib/postgresql/data</code></td><td>Stores the database files in a named volume so they survive container removal.</td></tr>
+    <tr><td><code>healthcheck: pg_isready</code></td><td>Marks <code>db</code> as healthy only when PostgreSQL accepts connections (checked every 5 s, 10 retries).</td></tr>
+    <tr><td><code>depends_on: condition: service_healthy</code></td><td><code>web</code> starts only after <code>db</code> is healthy.</td></tr>
+    <tr><td><code>ports: "8000:8000"</code></td><td>Publishes container port 8000 on host port 8000.</td></tr>
+    <tr><td><code>restart: unless-stopped</code></td><td>Restarts containers automatically after a crash or a Docker restart, unless stopped manually.</td></tr>
+    <tr><td><code>build: .</code> + <code>image: inventory-web:latest</code></td><td>Builds the web image from the Dockerfile and tags it with a predictable name.</td></tr>
+  </tbody>
+</table>
+
+<h3>Port Mapping</h3>
+<p><code>"8000:8000"</code> means <b>host port : container port</b>. Gunicorn binds to <code>0.0.0.0:8000</code> inside <code>inventory_web</code>; Docker forwards <code>localhost:8000</code> on the host to it, so the application opens at <b>http://localhost:8000</b>. The database publishes <b>no</b> port: PostgreSQL (5432) is reachable only from containers on the <code>inventory_default</code> network, which keeps it private.</p>
+
+<h3>Environment Variables</h3>
+<p>All configuration is read from <code>os.environ</code> in <code>settings.py</code>; nothing secret is stored in the image or the repository. <code>.env</code> is listed in <code>.gitignore</code> and <code>.dockerignore</code>; the committed template is <code>.env.example</code>:</p>
+<div class="code-title">.env.example</div><pre><code class="language-bash"># Copy this file to .env and change the values.  (.env is git-ignored, never commit it)
+
+# --- Django ---
+DJANGO_SECRET_KEY=change-me-to-a-long-random-string
+DJANGO_DEBUG=False
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
+
+# --- PostgreSQL (used by both the db and web containers) ---
+POSTGRES_DB=inventory_db
+POSTGRES_USER=inventory_user
+POSTGRES_PASSWORD=change-me-db-password
+# POSTGRES_HOST is set to &quot;db&quot; by docker-compose.yml
+POSTGRES_PORT=5432
+
+# --- Admin account created automatically on first start ---
+DJANGO_SUPERUSER_USERNAME=admin
+DJANGO_SUPERUSER_EMAIL=admin@example.com
+DJANGO_SUPERUSER_PASSWORD=change-me-admin-password
+</code></pre>
+<table>
+  <thead><tr><th>Variable</th><th>Used by</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>DJANGO_SECRET_KEY</code></td><td>web</td><td>Cryptographic signing key (required when DEBUG is off)</td></tr>
+    <tr><td><code>DJANGO_DEBUG</code></td><td>web</td><td><code>False</code> in containers</td></tr>
+    <tr><td><code>DJANGO_ALLOWED_HOSTS</code>, <code>DJANGO_CSRF_TRUSTED_ORIGINS</code></td><td>web</td><td>Allowed host names / trusted origins for forms</td></tr>
+    <tr><td><code>POSTGRES_DB</code>, <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code></td><td>db + web</td><td>The postgres image creates the database and user; Django connects with them</td></tr>
+    <tr><td><code>POSTGRES_HOST</code>, <code>POSTGRES_PORT</code></td><td>web</td><td><code>db</code> / <code>5432</code> (set in compose)</td></tr>
+    <tr><td><code>DJANGO_SUPERUSER_USERNAME</code>, <code>_EMAIL</code>, <code>_PASSWORD</code></td><td>web</td><td>Admin account created by <code>entrypoint.sh</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Volumes and Data Persistence</h3>
+<p>A container's writable layer is deleted when the container is removed. PostgreSQL's data directory is therefore mounted on the named volume <b><code>inventory_pgdata</code></b>, which has its own lifecycle:</p>
+<table>
+  <thead><tr><th>Command</th><th>Containers</th><th>Database data</th></tr></thead>
+  <tbody>
+    <tr><td><code>docker compose stop</code> / <code>start</code></td><td>Stopped / started</td><td>Kept</td></tr>
+    <tr><td><code>docker compose down</code></td><td>Removed</td><td><b>Kept</b></td></tr>
+    <tr><td><code>docker compose down -v</code></td><td>Removed</td><td><b>Deleted</b></td></tr>
+  </tbody>
+</table>
+<p>This was verified: a product created through the browser was still present, with the same quantity and history, after <code>docker compose down</code> followed by <code>docker compose up -d</code> (see test case "Data persists…" in Section VI).</p>
+
+<h3>Container Lifecycle Commands</h3>
+<table>
+  <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+  <tbody><tr><td><code>docker build -t inventory-web:latest .</code></td><td>Build the image from the Dockerfile</td></tr><tr><td><code>docker images</code></td><td>List local images</td></tr><tr><td><code>docker compose up --build -d</code></td><td>Build (if needed) and start all services in the background</td></tr><tr><td><code>docker ps / docker ps -a</code></td><td>List running / all (including stopped) containers</td></tr><tr><td><code>docker compose ps</code></td><td>Status of the compose services</td></tr><tr><td><code>docker logs inventory_web [-f]</code></td><td>Show (follow) a container's stdout/stderr</td></tr><tr><td><code>docker inspect inventory_web</code></td><td>Low-level JSON details: state, mounts, network, env</td></tr><tr><td><code>docker stop inventory_web</code></td><td>Gracefully stop (SIGTERM → gunicorn shuts down)</td></tr><tr><td><code>docker start inventory_web</code></td><td>Start a stopped container again</td></tr><tr><td><code>docker restart inventory_web</code></td><td>Stop + start</td></tr><tr><td><code>docker rm inventory_web</code></td><td>Remove a stopped container (its writable layer is deleted)</td></tr><tr><td><code>docker compose exec web &lt;cmd&gt;</code></td><td>Run a command inside the running web container</td></tr><tr><td><code>docker compose down</code></td><td>Stop and remove containers + network; <b>volume kept</b></td></tr><tr><td><code>docker compose down -v</code></td><td>Also delete named volumes. <b>All database data is lost</b></td></tr><tr><td><code>docker volume ls / inspect inventory_pgdata</code></td><td>List / inspect the persistent volume</td></tr><tr><td><code>docker network inspect inventory_default</code></td><td>Show the compose network and attached containers</td></tr></tbody>
+</table>
+</section>
+
+<!-- ======================= VI ======================= -->
+<section class="major" id="testing">
+<h2 class="section">VI. Testing Results</h2>
+<h3>Automated Tests</h3>
+<p>The automated suite was run <b>inside the running web container against PostgreSQL</b> with <code>docker compose exec web python manage.py test -v 2</code>. Result: <b>35 tests, all passed</b>, in 2.566 s.</p>
+<table>
+  <thead><tr><th>Module</th><th>What it tests</th></tr></thead>
+  <tbody>
+    <tr><td><code>test_services.py</code></td><td>InventoryService business rules with in-memory fake repositories (no database)</td></tr>
+    <tr><td><code>test_repositories.py</code></td><td>Django repositories (CRUD, search, low stock, stock value, locking, filters) against the database</td></tr>
+    <tr><td><code>test_views.py</code></td><td>Login required, every page loads, category delete rule, stock in/out via forms, product creation</td></tr>
+    <tr><td><code>test_seed.py</code></td><td>The seed command creates the demo data and is idempotent</td></tr>
+  </tbody>
+</table>
+<div class="code-title">Actual output: docker compose exec web python manage.py test -v 2</div>
+<pre class="terminal">Found 35 test(s).
+Creating test database for alias &#x27;default&#x27; (&#x27;test_inventory_db&#x27;)...
+Operations to perform:
+  Synchronize unmigrated apps: humanize, messages, runserver_nostatic, staticfiles
+  Apply all migrations: admin, auth, contenttypes, inventory, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying inventory.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_crud (inventory.tests.test_repositories.CategoryAndSupplierRepositoryTests.test_crud) ... ok
+test_get_all_annotates_product_count (inventory.tests.test_repositories.CategoryAndSupplierRepositoryTests.test_get_all_annotates_product_count) ... ok
+test_get_by_name_is_case_insensitive (inventory.tests.test_repositories.CategoryAndSupplierRepositoryTests.test_get_by_name_is_case_insensitive) ... ok
+test_count_by_category_and_get_by_sku (inventory.tests.test_repositories.ProductRepositoryTests.test_count_by_category_and_get_by_sku) ... ok
+test_get_for_update_returns_product (inventory.tests.test_repositories.ProductRepositoryTests.test_get_for_update_returns_product) ... ok
+test_get_low_stock_includes_items_at_reorder_level (inventory.tests.test_repositories.ProductRepositoryTests.test_get_low_stock_includes_items_at_reorder_level) ... ok
+test_search_by_name_and_sku (inventory.tests.test_repositories.ProductRepositoryTests.test_search_by_name_and_sku) ... ok
+test_search_filters_category_and_low_stock (inventory.tests.test_repositories.ProductRepositoryTests.test_search_filters_category_and_low_stock) ... ok
+test_total_stock_value (inventory.tests.test_repositories.ProductRepositoryTests.test_total_stock_value) ... ok
+test_stock_movements_persist (inventory.tests.test_repositories.ServiceWithDjangoRepositoriesTests.test_stock_movements_persist) ... ok
+test_filter_by_product_and_type (inventory.tests.test_repositories.TransactionRepositoryTests.test_filter_by_product_and_type) ... ok
+test_get_recent_newest_first (inventory.tests.test_repositories.TransactionRepositoryTests.test_get_recent_newest_first) ... ok
+test_seed_is_idempotent (inventory.tests.test_seed.SeedCommandTests.test_seed_is_idempotent) ... ok
+test_cannot_delete_category_with_products (inventory.tests.test_views.ViewTests.test_cannot_delete_category_with_products) ... ok
+test_create_category_via_form (inventory.tests.test_views.ViewTests.test_create_category_via_form) ... ok
+test_login_page_loads (inventory.tests.test_views.ViewTests.test_login_page_loads) ... ok
+test_missing_product_returns_404 (inventory.tests.test_views.ViewTests.test_missing_product_returns_404) ... Not Found: /products/9999/
+ok
+test_pages_load_when_logged_in (inventory.tests.test_views.ViewTests.test_pages_load_when_logged_in) ... ok
+test_pages_require_login (inventory.tests.test_views.ViewTests.test_pages_require_login) ... ok
+test_product_create_with_opening_stock (inventory.tests.test_views.ViewTests.test_product_create_with_opening_stock) ... ok
+test_stock_in_and_stock_out_via_form (inventory.tests.test_views.ViewTests.test_stock_in_and_stock_out_via_form) ... ok
+test_adjustment_can_be_negative_but_not_below_zero (inventory.tests.test_services.InventoryServiceTests.test_adjustment_can_be_negative_but_not_below_zero) ... ok
+test_category_with_products_cannot_be_deleted (inventory.tests.test_services.InventoryServiceTests.test_category_with_products_cannot_be_deleted) ... ok
+test_dashboard_stats (inventory.tests.test_services.InventoryServiceTests.test_dashboard_stats) ... ok
+test_empty_category_can_be_deleted (inventory.tests.test_services.InventoryServiceTests.test_empty_category_can_be_deleted) ... ok
+test_invalid_quantities_are_rejected (inventory.tests.test_services.InventoryServiceTests.test_invalid_quantities_are_rejected) ... ok
+test_low_stock_detection (inventory.tests.test_services.InventoryServiceTests.test_low_stock_detection) ... ok
+test_new_product_starts_with_zero_quantity (inventory.tests.test_services.InventoryServiceTests.test_new_product_starts_with_zero_quantity) ... ok
+test_opening_stock_is_recorded_as_stock_in (inventory.tests.test_services.InventoryServiceTests.test_opening_stock_is_recorded_as_stock_in) ... ok
+test_record_transaction_dispatches_by_type (inventory.tests.test_services.InventoryServiceTests.test_record_transaction_dispatches_by_type) ... ok
+test_stock_in_increases_quantity (inventory.tests.test_services.InventoryServiceTests.test_stock_in_increases_quantity) ... ok
+test_stock_out_below_zero_raises_error_and_changes_nothing (inventory.tests.test_services.InventoryServiceTests.test_stock_out_below_zero_raises_error_and_changes_nothing) ... ok
+test_stock_out_decreases_quantity (inventory.tests.test_services.InventoryServiceTests.test_stock_out_decreases_quantity) ... ok
+test_unknown_product_raises_not_found (inventory.tests.test_services.InventoryServiceTests.test_unknown_product_raises_not_found) ... ok
+test_update_product_ignores_quantity (inventory.tests.test_services.InventoryServiceTests.test_update_product_ignores_quantity) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 2.566s
+
+OK
+Destroying test database for alias &#x27;default&#x27; (&#x27;test_inventory_db&#x27;)...</pre>
+
+<h3>Manual Test Cases</h3>
+<p>Executed against the running containers through <b>http://localhost:8000</b> (HTTP requests with a logged-in session, the same as a browser), on December 15, 2026. The persistence case was performed by actually running <code>docker compose down</code> and <code>docker compose up -d</code> between the two checks.</p>
+<table class='manual'><thead><tr><th>ID</th><th>Test case</th><th>Expected result</th><th>Actual result</th><th>Status</th></tr></thead><tbody><tr><td>TC-01</td><td>Access /products/ without logging in</td><td>Redirect (302) to login page</td><td>302 redirect to /accounts/login/?next=/products/</td><td class='pass'>PASS</td></tr><tr><td>TC-02</td><td>Login with wrong password</td><td>Error message, stays on login page</td><td>&quot;Invalid username or password.&quot; shown</td><td class='pass'>PASS</td></tr><tr><td>TC-03</td><td>Login as admin (valid credentials)</td><td>Redirect to dashboard with statistics</td><td>Dashboard loaded, total stock value ₱221,948.00</td><td class='pass'>PASS</td></tr><tr><td>TC-04</td><td>Category: create, edit, delete</td><td>Success message after each action; category removed</td><td>create=ok, edit=ok, delete=ok</td><td class='pass'>PASS</td></tr><tr><td>TC-05</td><td>Delete category that still has products (Networking)</td><td>Blocked with friendly error message</td><td>Cannot delete category &quot;Networking&quot;: it still has 4 product(s). Move or delete those products first.
+    </td><td class='pass'>PASS</td></tr><tr><td>TC-06</td><td>Supplier: create, edit, delete</td><td>Success message after each action; supplier removed</td><td>create=ok, edit=ok, delete=ok</td><td class='pass'>PASS</td></tr><tr><td>TC-07</td><td>Product: create (opening stock 12), edit, delete</td><td>Created with qty 12; edit changes price but not qty; delete removes it</td><td>create=ok, edit=ok, delete=ok</td><td class='pass'>PASS</td></tr><tr><td>TC-08</td><td>Stock In 20 units (product qty 0)</td><td>Quantity becomes 20, success message</td><td>Quantity = 20; &quot;Stock In of 20 recorded&quot; shown</td><td class='pass'>PASS</td></tr><tr><td>TC-09</td><td>Stock Out 8 units (qty 20)</td><td>Quantity becomes 12, success message</td><td>Quantity = 12; &quot;Stock Out of 8 recorded&quot; shown</td><td class='pass'>PASS</td></tr><tr><td>TC-10</td><td>Stock Out 100 units (qty 12): below zero</td><td>Rejected with validation error, quantity unchanged</td><td>Form error: &quot;Insufficient stock for Audit Persistence Product: only 12 available, Stock Out of 100 would leave -88.&quot;; quantity still 12</td><td class='pass'>PASS</td></tr><tr><td>TC-11</td><td>Low-stock alert: Stock Out 8 (qty 12 → 4, reorder level 5)</td><td>Warning message; product listed on dashboard and in &quot;Low stock only&quot; filter</td><td>Quantity = 4; warning shown; listed on dashboard + low-stock filter</td><td class='pass'>PASS</td></tr><tr><td>TC-12</td><td>Transaction history filter (product + Stock Out)</td><td>Only that product&#x27;s 2 Stock Out rows</td><td>2 Stock Out rows shown</td><td class='pass'>PASS</td></tr><tr><td>TC-13</td><td>Persistence: product AUDIT-PERSIST before docker compose down</td><td>Exists with qty 4</td><td>Exists, qty 4</td><td class='pass'>PASS</td></tr><tr><td>TC-14</td><td>Data persists after docker compose down → docker compose up -d</td><td>Product AUDIT-PERSIST still exists with qty 4 and its 4 transactions</td><td>Product found, qty 4, history intact</td><td class='pass'>PASS</td></tr></tbody></table>
+</section>
+
+<!-- ======================= VII ======================= -->
+<section class="major" id="screenshots">
+<h2 class="section">VII. Screenshots</h2>
+<p class="note">Each box shows the screenshot automatically when the file exists in <code>docs/screenshots/</code>. The command shown under each figure is the one to run before taking it (see <code>docs/SCREENSHOTS_CHECKLIST.md</code>).</p>
+<h3>A. Docker image</h3>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/01-docker-version.png" alt="Docker and Compose versions" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 01</b><br>Place file <code>docs/screenshots/01-docker-version.png</code></div>
+  </div>
+  <figcaption><b>Figure 1.</b> Docker and Compose versions<pre class="cmd">docker --version
+docker compose version</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/02-docker-build.png" alt="building the web image (layers and &quot;naming to … inventory-web:latest&quot;)" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 02</b><br>Place file <code>docs/screenshots/02-docker-build.png</code></div>
+  </div>
+  <figcaption><b>Figure 2.</b> building the web image (layers and &quot;naming to … inventory-web:latest&quot;)<pre class="cmd">docker build -t inventory-web:latest .</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/03-docker-images.png" alt="images list showing `inventory-web` and `postgres:16-alpine` with sizes" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 03</b><br>Place file <code>docs/screenshots/03-docker-images.png</code></div>
+  </div>
+  <figcaption><b>Figure 3.</b> images list showing `inventory-web` and `postgres:16-alpine` with sizes<pre class="cmd">docker images</pre></figcaption>
+</figure>
+<h3>B. Docker Compose and containers</h3>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/04-compose-up.png" alt="starting the stack (network, volume, `inventory_db` Healthy, `inventory_web` Started)" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 04</b><br>Place file <code>docs/screenshots/04-compose-up.png</code></div>
+  </div>
+  <figcaption><b>Figure 4.</b> starting the stack (network, volume, `inventory_db` Healthy, `inventory_web` Started)<pre class="cmd">docker compose up --build -d</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/05-docker-ps.png" alt="running containers (`0.0.0.0:8000-&gt;8000/tcp`, db `healthy`)" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 05</b><br>Place file <code>docs/screenshots/05-docker-ps.png</code></div>
+  </div>
+  <figcaption><b>Figure 5.</b> running containers (`0.0.0.0:8000-&gt;8000/tcp`, db `healthy`)<pre class="cmd">docker ps</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/06-compose-ps.png" alt="compose service status" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 06</b><br>Place file <code>docs/screenshots/06-compose-ps.png</code></div>
+  </div>
+  <figcaption><b>Figure 6.</b> compose service status<pre class="cmd">docker compose ps</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/07-seed-data.png" alt="loading the sample data" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 07</b><br>Place file <code>docs/screenshots/07-seed-data.png</code></div>
+  </div>
+  <figcaption><b>Figure 7.</b> loading the sample data<pre class="cmd">docker compose exec web python manage.py seed_inventory</pre></figcaption>
+</figure>
+<h3>C. Application in the browser (http://localhost:8000)</h3>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/08-login.png" alt="login page" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 08</b><br>Place file <code>docs/screenshots/08-login.png</code></div>
+  </div>
+  <figcaption><b>Figure 8.</b> login page<pre class="cmd">Open http://localhost:8000 (redirects to /accounts/login/)</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/09-dashboard.png" alt="dashboard with totals, ₱ stock value, low-stock list, recent transactions" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 09</b><br>Place file <code>docs/screenshots/09-dashboard.png</code></div>
+  </div>
+  <figcaption><b>Figure 9.</b> dashboard with totals, ₱ stock value, low-stock list, recent transactions<pre class="cmd">Log in as admin → Dashboard</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/10-products.png" alt="product list with search, category filter, highlighted low-stock rows, pagination" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 10</b><br>Place file <code>docs/screenshots/10-products.png</code></div>
+  </div>
+  <figcaption><b>Figure 10.</b> product list with search, category filter, highlighted low-stock rows, pagination<pre class="cmd">Products → turn on &quot;Low stock only&quot; (or search &quot;SSD&quot;) → Filter</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/11-product-detail.png" alt="product detail with its transaction history" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 11</b><br>Place file <code>docs/screenshots/11-product-detail.png</code></div>
+  </div>
+  <figcaption><b>Figure 11.</b> product detail with its transaction history<pre class="cmd">Products → click any product name</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/12-stock-out-error.png" alt="Stock Out larger than the available quantity is rejected" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 12</b><br>Place file <code>docs/screenshots/12-stock-out-error.png</code></div>
+  </div>
+  <figcaption><b>Figure 12.</b> Stock Out larger than the available quantity is rejected<pre class="cmd">Product page → Stock Out → quantity 999 → Record  (shows &quot;Insufficient stock …&quot;)</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/13-category-delete-error.png" alt="deleting a category that still has products is blocked" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 13</b><br>Place file <code>docs/screenshots/13-category-delete-error.png</code></div>
+  </div>
+  <figcaption><b>Figure 13.</b> deleting a category that still has products is blocked<pre class="cmd">Categories → Networking → Delete → Yes, delete  (shows &quot;Cannot delete category …&quot;)</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/14-admin.png" alt="Django admin with all models registered" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 14</b><br>Place file <code>docs/screenshots/14-admin.png</code></div>
+  </div>
+  <figcaption><b>Figure 14.</b> Django admin with all models registered<pre class="cmd">Open http://localhost:8000/admin/</pre></figcaption>
+</figure>
+<h3>D. Volumes and persistence</h3>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/15-volume-ls.png" alt="the named volume" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 15</b><br>Place file <code>docs/screenshots/15-volume-ls.png</code></div>
+  </div>
+  <figcaption><b>Figure 15.</b> the named volume<pre class="cmd">docker volume ls</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/16-volume-inspect.png" alt="volume details (Mountpoint)" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 16</b><br>Place file <code>docs/screenshots/16-volume-inspect.png</code></div>
+  </div>
+  <figcaption><b>Figure 16.</b> volume details (Mountpoint)<pre class="cmd">docker volume inspect inventory_pgdata</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/17-persistence.png" alt="data still present after removing and recreating the containers" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 17</b><br>Place file <code>docs/screenshots/17-persistence.png</code></div>
+  </div>
+  <figcaption><b>Figure 17.</b> data still present after removing and recreating the containers<pre class="cmd"># 1) In the browser add product SKU DEMO-001, then:
+docker compose down
+docker ps -a
+docker compose up -d
+# 2) Refresh http://localhost:8000/products/?q=DEMO-001 and capture terminal + browser</pre></figcaption>
+</figure>
+<h3>E. Container lifecycle and debugging</h3>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/18-stop-start.png" alt="stopping and starting a container" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 18</b><br>Place file <code>docs/screenshots/18-stop-start.png</code></div>
+  </div>
+  <figcaption><b>Figure 18.</b> stopping and starting a container<pre class="cmd">docker stop inventory_web
+docker ps -a
+docker start inventory_web
+docker ps</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/19-logs.png" alt="container logs (migrations, collectstatic, gunicorn workers, access log)" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 19</b><br>Place file <code>docs/screenshots/19-logs.png</code></div>
+  </div>
+  <figcaption><b>Figure 19.</b> container logs (migrations, collectstatic, gunicorn workers, access log)<pre class="cmd">docker logs inventory_web --tail 40</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/20-inspect.png" alt="container details" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 20</b><br>Place file <code>docs/screenshots/20-inspect.png</code></div>
+  </div>
+  <figcaption><b>Figure 20.</b> container details<pre class="cmd">docker inspect inventory_web</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/21-network-inspect.png" alt="both containers on the compose network" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 21</b><br>Place file <code>docs/screenshots/21-network-inspect.png</code></div>
+  </div>
+  <figcaption><b>Figure 21.</b> both containers on the compose network<pre class="cmd">docker network inspect inventory_default</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/22-db-query.png" alt="app ↔ database communication (row created in the browser is in PostgreSQL)" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 22</b><br>Place file <code>docs/screenshots/22-db-query.png</code></div>
+  </div>
+  <figcaption><b>Figure 22.</b> app ↔ database communication (row created in the browser is in PostgreSQL)<pre class="cmd">docker compose exec db psql -U inventory_user -d inventory_db -c &quot;SELECT sku, name, quantity FROM inventory_product ORDER BY id DESC LIMIT 5;&quot;
+# use your own POSTGRES_USER / POSTGRES_DB values from .env if you changed them</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/23-remove-recreate.png" alt="removing a container and recreating it from the image" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 23</b><br>Place file <code>docs/screenshots/23-remove-recreate.png</code></div>
+  </div>
+  <figcaption><b>Figure 23.</b> removing a container and recreating it from the image<pre class="cmd">docker stop inventory_web
+docker rm inventory_web
+docker ps -a
+docker compose up -d</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/24-tests.png" alt="automated test suite inside the container" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 24</b><br>Place file <code>docs/screenshots/24-tests.png</code></div>
+  </div>
+  <figcaption><b>Figure 24.</b> automated test suite inside the container<pre class="cmd">docker compose exec web python manage.py test</pre></figcaption>
+</figure>
+<h3>F. Design pattern code (VS Code)</h3>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/25-base-repository.png" alt="`BaseRepository` abstract class" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 25</b><br>Place file <code>docs/screenshots/25-base-repository.png</code></div>
+  </div>
+  <figcaption><b>Figure 25.</b> `BaseRepository` abstract class<pre class="cmd">Open inventory/repositories/base.py</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/26-product-repository.png" alt="`ProductRepository` + `DjangoProductRepository`" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 26</b><br>Place file <code>docs/screenshots/26-product-repository.png</code></div>
+  </div>
+  <figcaption><b>Figure 26.</b> `ProductRepository` + `DjangoProductRepository`<pre class="cmd">Open inventory/repositories/product_repository.py</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/27-service-di.png" alt="`InventoryService` constructor (dependency injection) and `_record()`" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 27</b><br>Place file <code>docs/screenshots/27-service-di.png</code></div>
+  </div>
+  <figcaption><b>Figure 27.</b> `InventoryService` constructor (dependency injection) and `_record()`<pre class="cmd">Open inventory/services/inventory_service.py</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/28-provider.png" alt="`get_inventory_service()` wiring the Django repositories" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 28</b><br>Place file <code>docs/screenshots/28-provider.png</code></div>
+  </div>
+  <figcaption><b>Figure 28.</b> `get_inventory_service()` wiring the Django repositories<pre class="cmd">Open inventory/services/__init__.py</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/29-views.png" alt="views calling only the service" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 29</b><br>Place file <code>docs/screenshots/29-views.png</code></div>
+  </div>
+  <figcaption><b>Figure 29.</b> views calling only the service<pre class="cmd">Open inventory/views.py</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/30-fake-repo-tests.png" alt="service tests using in-memory fake repositories" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 30</b><br>Place file <code>docs/screenshots/30-fake-repo-tests.png</code></div>
+  </div>
+  <figcaption><b>Figure 30.</b> service tests using in-memory fake repositories<pre class="cmd">Open inventory/tests/test_services.py</pre></figcaption>
+</figure>
+<h3>G. Configuration files</h3>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/31-dockerfile.png" alt="the Dockerfile" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 31</b><br>Place file <code>docs/screenshots/31-dockerfile.png</code></div>
+  </div>
+  <figcaption><b>Figure 31.</b> the Dockerfile<pre class="cmd">Open Dockerfile</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/32-compose-file.png" alt="docker-compose.yml" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 32</b><br>Place file <code>docs/screenshots/32-compose-file.png</code></div>
+  </div>
+  <figcaption><b>Figure 32.</b> docker-compose.yml<pre class="cmd">Open docker-compose.yml</pre></figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-box">
+    <img src="screenshots/33-env-example.png" alt="environment variable template. **Never** screenshot your real `.env`." onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <div class="shot-placeholder"><b>Screenshot 33</b><br>Place file <code>docs/screenshots/33-env-example.png</code></div>
+  </div>
+  <figcaption><b>Figure 33.</b> environment variable template. **Never** screenshot your real `.env`.<pre class="cmd">Open .env.example</pre></figcaption>
+</figure>
+</section>
+
+<!-- ======================= VIII ======================= -->
+<section class="major" id="devops">
+<h2 class="section">VIII. How Docker Supports DevOps, CI/CD and Microservices</h2>
+<h3>DevOps</h3>
+<ul>
+  <li><b>Same environment everywhere:</b> developers, testers and servers run the identical <code>inventory-web</code> image, which eliminates "works on my machine" problems.</li>
+  <li><b>Infrastructure as code:</b> the <code>Dockerfile</code>, <code>entrypoint.sh</code> and <code>docker-compose.yml</code> are versioned in Git together with the application, so environment changes are reviewed like code.</li>
+  <li><b>Fast onboarding:</b> a new team member needs only Docker Desktop, <code>.env</code> and <code>docker compose up --build -d</code>; migrations, static files and the admin account are handled automatically by the entrypoint.</li>
+  <li><b>Observability:</b> logs go to stdout (<code>PYTHONUNBUFFERED</code>, Gunicorn <code>--access-logfile -</code>) and are read with <code>docker logs</code>.</li>
+</ul>
+<h3>CI/CD</h3>
+<p>A CI/CD pipeline (for example GitHub Actions) can reuse the same files in the repository:</p>
+<div class="mermaid">
+flowchart LR
+    A["git push"] --> B["CI: docker compose build"]
+    B --> C["CI: docker compose up -d<br/>+ manage.py test"]
+    C -->|tests pass| D["Push image to registry<br/>(e.g. Docker Hub)"]
+    D --> E["CD: server pulls the same image<br/>docker compose up -d"]
+    C -->|tests fail| STOP["Stop: no deployment"]
+</div>
+<p>The image is the deployable artifact: what was tested is exactly what is deployed. Rollback means running the previous image tag.</p>
+<p class="note">This project does not include a CI pipeline file; the flow above shows how the existing Docker setup would be used in one.</p>
+<h3>Microservices</h3>
+<ul>
+  <li>Each service runs in its own container with its own dependencies: here the web application and the database are already separate services that communicate only over the network (<code>db:5432</code>).</li>
+  <li>Services can be updated, restarted and scaled independently (e.g. rebuilding <code>web</code> does not touch <code>db</code> or its data).</li>
+  <li>New services (a cache, a background worker, a REST API, a reverse proxy) can be added as extra entries in <code>docker-compose.yml</code> and reached by service name.</li>
+  <li>The same images can later be deployed to an orchestrator such as Kubernetes for multi-host scaling.</li>
+</ul>
+</section>
+
+<!-- ======================= IX ======================= -->
+<section class="major" id="adv">
+<h2 class="section">IX. Advantages and Limitations of Docker for This Project</h2>
+<h3>Advantages</h3>
+<ul>
+  <li><b>One-command setup:</b> <code>docker compose up --build -d</code> starts PostgreSQL and the web app, runs migrations and creates the admin user. No local Python or PostgreSQL installation is required.</li>
+  <li><b>Reproducibility:</b> pinned base images (<code>python:3.12-slim</code>, <code>postgres:16-alpine</code>) and <code>requirements.txt</code> give the same result on every machine in the group.</li>
+  <li><b>Isolation:</b> the project's Python and PostgreSQL versions don't conflict with other software on the host; the database is not exposed to the host network.</li>
+  <li><b>Data persistence:</b> the named volume keeps the inventory data across <code>down</code>/<code>up</code>, rebuilds and container removal.</li>
+  <li><b>Fast iteration:</b> layer caching reinstalls dependencies only when <code>requirements.txt</code> changes.</li>
+  <li><b>Production-like setup:</b> Gunicorn with 3 workers, WhiteNoise, a non-root user and environment-based configuration.</li>
+  <li><b>Reliable start order:</b> the healthcheck + <code>service_healthy</code> + the entrypoint's wait loop prevent "database not ready" errors.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+  <li><b>Resource usage on Windows:</b> Docker Desktop needs WSL 2 (a Linux VM), which uses extra RAM and disk; it must be running before any <code>docker</code> command works.</li>
+  <li><b>Learning curve:</b> images, containers, volumes, networks and compose syntax are new concepts for the team.</li>
+  <li><b>Data can be destroyed by mistake:</b> <code>docker compose down -v</code> deletes the database volume; there is no automatic backup.</li>
+  <li><b>Windows line endings:</b> CRLF in <code>entrypoint.sh</code> breaks the container; handled with <code>.gitattributes</code> and <code>sed</code> in the Dockerfile.</li>
+  <li><b>Weaker isolation than VMs:</b> containers share the host kernel; mitigated by running as a non-root user.</li>
+  <li><b>Single host:</b> Docker Compose runs on one machine; high availability or multi-server scaling would require an orchestrator.</li>
+  <li><b>Image maintenance:</b> security updates require rebuilding and redeploying the images.</li>
+</ul>
+</section>
+
+<!-- ======================= X ======================= -->
+<section class="major" id="conclusion">
+<h2 class="section">X. Conclusion</h2>
+<p>The project delivers a working, Dockerized Inventory Management System built with Django and PostgreSQL. It supports authentication, a dashboard, full management of categories, suppliers and products, and atomic stock transactions that never allow negative stock, with low-stock alerts and complete transaction history.</p>
+<p>The <b>Repository Pattern</b> organizes the code into clear layers: views handle HTTP, <code>InventoryService</code> enforces the business rules, and repositories are the only code that touches the ORM. Dependency injection through the service constructor made it possible to test every business rule with in-memory fake repositories, which proves that the logic is independent of the database.</p>
+<p>With <b>Docker and Docker Compose</b>, the application and its database run as two isolated, communicating containers with port mapping, environment-based configuration, a health-checked start order and a named volume that keeps the data across container restarts and removals. All 35 automated tests and all manual test cases passed inside this containerized environment.</p>
+<p>The work showed how a design pattern and containerization complement each other: the pattern makes the code maintainable and testable, and Docker makes the whole system portable, reproducible and ready for DevOps practices such as CI/CD.</p>
+</section>
+
+<!-- ======================= APPENDIX ======================= -->
+<section class="major" id="appendix">
+<h2 class="section">Appendix</h2>
+<h3>A. GitHub Repository</h3>
+<p>Repository URL: <b>[https://github.com/&lt;username&gt;/&lt;repository&gt;]</b></p>
+<p>Demo video: <b>[link to demo video]</b></p>
+<h3>B. Setup Steps (from README.md)</h3>
+<div class="code-title">README.md: Setup and Run</div><pre><code class="language-bash"># 1. Clone
+git clone https://github.com/JrP67/dockerized-inventory-system.git
+cd dockerized-inventory-system
+
+# 2. Create your environment file, then edit the passwords/secret key
+cp .env.example .env            # PowerShell: Copy-Item .env.example .env
+
+# 3. Build the image and start both containers in the background
+docker compose up --build -d
+
+# 4. Load sample data (optional, safe to run more than once)
+docker compose exec web python manage.py seed_inventory
+
+# 5. Open the app
+#    http://localhost:8000
+#    Log in with DJANGO_SUPERUSER_USERNAME / DJANGO_SUPERUSER_PASSWORD from .env
+</code></pre><p>On first start, the `web` container waits for PostgreSQL, runs migrations, collects static files, and creates the superuser automatically.</p>
+<h3>C. Default Access</h3>
+<ul>
+  <li>Application: <code>http://localhost:8000</code></li>
+  <li>Admin site: <code>http://localhost:8000/admin/</code></li>
+  <li>Credentials: the <code>DJANGO_SUPERUSER_USERNAME</code> / <code>DJANGO_SUPERUSER_PASSWORD</code> values in <code>.env</code></li>
+</ul>
+</section>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js"></script>
+<script>document.querySelectorAll('pre code[class*="language-"]').forEach(function (el) {
+  if (!el.className.includes('plaintext')) { try { hljs.highlightElement(el); } catch (e) {} } });</script>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose", flowchart: { htmlLabels: true } });
+</script>
+</body>
+</html>

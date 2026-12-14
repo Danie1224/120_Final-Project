@@ -26,7 +26,9 @@ IT 120 Final Project: a web-based inventory management system built with **Djang
 | Static files | WhiteNoise |
 | Containers | Docker, Docker Compose (2 services) |
 
-## Design Pattern: Repository Pattern
+## Software Design Pattern
+
+The project implements the **Repository Pattern**, together with a service layer and dependency injection.
 
 ```
 Browser → views.py → InventoryService → Repository interfaces (ABC) → Django repositories → Models → PostgreSQL
@@ -38,7 +40,60 @@ Browser → views.py → InventoryService → Repository interfaces (ABC) → Dj
 - `views.py` calls the service only. Neither the views nor the services contain any `Model.objects` call.
 - `inventory/tests/test_services.py` tests the service with **in-memory fake repositories** and no database.
 
-Full write-up with code and diagrams: [docs/DESIGN_PATTERN.md](docs/DESIGN_PATTERN.md)
+The abstract contract every repository implements ([inventory/repositories/base.py](inventory/repositories/base.py)):
+
+```python
+class BaseRepository(ABC, Generic[T]):
+    """Abstract, storage-agnostic collection of entities of type ``T``."""
+
+    @abstractmethod
+    def get_by_id(self, entity_id: int) -> Optional[T]:
+        """Return the entity with this primary key, or ``None`` if missing."""
+
+    @abstractmethod
+    def get_all(self) -> Iterable[T]:
+        """Return all entities."""
+
+    @abstractmethod
+    def add(self, data: dict[str, Any]) -> T:
+        """Create, persist and return a new entity built from ``data``."""
+    ...
+```
+
+The service gets its repositories injected, and views use it through one provider ([inventory/services/\_\_init\_\_.py](inventory/services/__init__.py)):
+
+```python
+def get_inventory_service() -> InventoryService:
+    """Build an InventoryService backed by the Django ORM repositories."""
+    ...
+    return InventoryService(
+        category_repository=DjangoCategoryRepository(),
+        supplier_repository=DjangoSupplierRepository(),
+        product_repository=DjangoProductRepository(),
+        transaction_repository=DjangoTransactionRepository(),
+        atomic=transaction.atomic,
+    )
+```
+
+Full write-up with code, diagrams, benefits and limitations: **[docs/DESIGN_PATTERN.md](docs/DESIGN_PATTERN.md)**
+
+## Demo Video
+
+▶️ **[Demo video link: add the YouTube / Google Drive URL here]**
+
+The demo follows [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+
+## Group Members
+
+| Name | Role |
+|---|---|
+| [Member 1: Full Name] | [Role] |
+| [Member 2: Full Name] | [Role] |
+| [Member 3: Full Name] | [Role] |
+| [Member 4: Full Name] | [Role] |
+
+**Instructor:** [Instructor's Name]
+**Course:** IT 120: Integrative Programming and Technologies 2, 1st Semester A.Y. 2026–2027, Caraga State University – CCIS
 
 ## Prerequisites
 
@@ -49,8 +104,8 @@ Full write-up with code and diagrams: [docs/DESIGN_PATTERN.md](docs/DESIGN_PATTE
 
 ```bash
 # 1. Clone
-git clone https://github.com/Danie1224/120_Final-Project.git
-cd 120_Final-Project
+git clone https://github.com/JrP67/dockerized-inventory-system.git
+cd dockerized-inventory-system
 
 # 2. Create your environment file, then edit the passwords/secret key
 cp .env.example .env            # PowerShell: Copy-Item .env.example .env
@@ -175,10 +230,12 @@ DJANGO_DEBUG=True python manage.py test              # PowerShell: $env:DJANGO_D
 │   ├── static/inventory/css/style.css
 │   └── tests/ (fakes.py, test_services.py, test_repositories.py, test_views.py, test_seed.py)
 └── docs/
+    ├── IT120_Final_Project_Documentation.html   # print-ready documentation (Save as PDF)
     ├── DESIGN_PATTERN.md
     ├── DOCKER_ARCHITECTURE.md
     ├── DEMO_SCRIPT.md
-    └── SCREENSHOTS_CHECKLIST.md
+    ├── SCREENSHOTS_CHECKLIST.md
+    └── screenshots/            # 01-docker-version.png … 33-env-example.png
 ```
 
 ## Troubleshooting
@@ -204,6 +261,7 @@ Add the exact URL you use (for example `http://localhost:8080`) to `DJANGO_CSRF_
 
 ## Documentation
 
+- [docs/IT120_Final_Project_Documentation.html](docs/IT120_Final_Project_Documentation.html): full project documentation, print-ready. Open it in Chrome, press Ctrl+P, and choose **Save as PDF** (A4, tick *Background graphics*, untick *Headers and footers*). Put screenshots in `docs/screenshots/` with the file names from the checklist and they appear automatically.
 - [docs/DESIGN_PATTERN.md](docs/DESIGN_PATTERN.md): Software Design Pattern Implementation
 - [docs/DOCKER_ARCHITECTURE.md](docs/DOCKER_ARCHITECTURE.md): containers vs VMs, Docker architecture, Dockerfile walkthrough, compose, volumes, networking
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): step-by-step script for the demo video
