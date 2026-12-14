@@ -1,0 +1,19 @@
+{% extends "inventory/base.html" %}
+{% block title %}Delete {{ object_type }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-danger-subtle"><h1 class="h5 mb-0">Delete {{ object_type }}</h1></div>
+      <div class="card-body">
+        <p>Are you sure you want to delete the {{ object_type }} <strong>{{ object }}</strong>?</p>
+        {% if warning %}<p class="text-danger small">{{ warning }}</p>{% endif %}
+        <form method="post">{% csrf_token %}
+          <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, delete</button>
+          <a href="{% url cancel_url %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

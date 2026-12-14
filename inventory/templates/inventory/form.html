@@ -1,0 +1,21 @@
+{% extends "inventory/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header"><h1 class="h5 mb-0">{{ title }}</h1></div>
+      <div class="card-body">
+        {% if note %}<div class="alert alert-info py-2"><i class="bi bi-info-circle"></i> {{ note }}</div>{% endif %}
+        <form method="post" novalidate>{% csrf_token %}
+          {% include "inventory/_form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+            <a href="{% url cancel_url %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

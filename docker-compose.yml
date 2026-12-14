@@ -1,0 +1,35 @@
+# Inventory Management System: 2 services (Django web app + PostgreSQL)
+# Usage:  docker compose up --build -d
+name: inventory
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: inventory_db
+    env_file: .env                     # POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # named volume -> data survives container removal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build: .
+    image: inventory-web:latest
+    container_name: inventory_web
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db                # service name = hostname on the compose network
+      POSTGRES_PORT: "5432"
+    ports:
+      - "8000:8000"                    # host:container
+    depends_on:
+      db:
+        condition: service_healthy     # start web only after pg_isready succeeds
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,34 @@
+{% extends "inventory/base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Stock Transactions</h1>
+  <a href="{% url 'inventory:transaction_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Record Transaction</a>
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+  <div class="row g-2">
+    <div class="col-md-5">
+      <select name="product" class="form-select">
+        <option value="">All products</option>
+        {% for p in products %}<option value="{{ p.pk }}" {% if p.pk == selected_product %}selected{% endif %}>{{ p.name }} ({{ p.sku }})</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <select name="type" class="form-select">
+        <option value="">All types</option>
+        {% for value, label in type_choices %}<option value="{{ value }}" {% if value == selected_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+      <a class="btn btn-outline-secondary" href="{% url 'inventory:transaction_list' %}" title="Clear">&times;</a>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  {% include "inventory/_transaction_table.html" with transactions=page_obj show_product=True %}
+</div>
+{% include "inventory/_pagination.html" %}
+{% endblock %}

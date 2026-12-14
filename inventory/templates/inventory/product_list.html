@@ -1,0 +1,65 @@
+{% extends "inventory/base.html" %}
+{% load inventory_extras %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Products</h1>
+  <a href="{% url 'inventory:product_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Product</a>
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by name or SKU">
+    </div>
+    <div class="col-md-3">
+      <select name="category" class="form-select">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if c.pk == selected_category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="low_stock" name="low_stock" value="1" {% if low_only %}checked{% endif %}>
+        <label class="form-check-label" for="low_stock">Low stock only</label>
+      </div>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-search"></i> Filter</button>
+      <a class="btn btn-outline-secondary" href="{% url 'inventory:product_list' %}" title="Clear">&times;</a>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Supplier</th><th class="text-end">Unit Price</th><th class="text-end">Qty</th><th class="text-end">Reorder</th><th class="text-end">Value</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for p in page_obj %}
+        <tr class="{% if p.is_low_stock %}table-warning{% endif %}">
+          <td class="font-monospace small">{{ p.sku }}</td>
+          <td><a href="{% url 'inventory:product_detail' p.pk %}" class="fw-semibold">{{ p.name }}</a>
+            {% if p.is_low_stock %}<span class="badge text-bg-warning ms-1">Low</span>{% endif %}</td>
+          <td>{{ p.category.name }}</td>
+          <td>{{ p.supplier.name|default:"—" }}</td>
+          <td class="text-end">{{ p.unit_price|peso }}</td>
+          <td class="text-end fw-semibold">{{ p.quantity }}</td>
+          <td class="text-end">{{ p.reorder_level }}</td>
+          <td class="text-end">{{ p.stock_value|peso }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'inventory:transaction_create' %}?type=IN&product={{ p.pk }}" class="btn btn-sm btn-outline-success" title="Stock In"><i class="bi bi-plus"></i></a>
+            <a href="{% url 'inventory:transaction_create' %}?type=OUT&product={{ p.pk }}" class="btn btn-sm btn-outline-danger" title="Stock Out"><i class="bi bi-dash"></i></a>
+            <a href="{% url 'inventory:product_update' p.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'inventory:product_delete' p.pk %}" class="btn btn-sm btn-outline-secondary" title="Delete"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="text-center text-body-secondary py-4">No products match your filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "inventory/_pagination.html" %}
+{% endblock %}

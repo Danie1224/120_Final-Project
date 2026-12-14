@@ -1,0 +1,70 @@
+{% extends "inventory/base.html" %}
+{% load inventory_extras %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Dashboard</h1>
+  <div class="btn-group">
+    <a class="btn btn-success" href="{% url 'inventory:transaction_create' %}?type=IN"><i class="bi bi-box-arrow-in-down"></i> Stock In</a>
+    <a class="btn btn-danger" href="{% url 'inventory:transaction_create' %}?type=OUT"><i class="bi bi-box-arrow-up"></i> Stock Out</a>
+    <a class="btn btn-secondary" href="{% url 'inventory:transaction_create' %}?type=ADJ"><i class="bi bi-sliders"></i> Adjust</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body d-flex justify-content-between">
+      <div><div class="text-body-secondary">Total Products</div><div class="stat-value">{{ stats.total_products }}</div></div>
+      <i class="bi bi-box stat-icon"></i></div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body d-flex justify-content-between">
+      <div><div class="text-body-secondary">Categories</div><div class="stat-value">{{ stats.total_categories }}</div></div>
+      <i class="bi bi-tags stat-icon"></i></div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body d-flex justify-content-between">
+      <div><div class="text-body-secondary">Total Stock Value</div><div class="stat-value">{{ stats.total_stock_value|peso }}</div></div>
+      <i class="bi bi-cash-stack stat-icon"></i></div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100 {% if stats.low_stock_count %}border-warning{% endif %}"><div class="card-body d-flex justify-content-between">
+      <div><div class="text-body-secondary">Low-Stock Products</div><div class="stat-value {% if stats.low_stock_count %}text-warning-emphasis{% endif %}">{{ stats.low_stock_count }}</div></div>
+      <i class="bi bi-exclamation-triangle stat-icon"></i></div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-warning-subtle fw-semibold"><i class="bi bi-exclamation-triangle"></i> Low-Stock Products</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Reorder at</th><th></th></tr></thead>
+          <tbody>
+          {% for p in stats.low_stock_products %}
+            <tr class="table-warning">
+              <td><a href="{% url 'inventory:product_detail' p.pk %}">{{ p.name }}</a><div class="small text-body-secondary">{{ p.sku }}</div></td>
+              <td class="text-end fw-semibold">{{ p.quantity }}</td>
+              <td class="text-end">{{ p.reorder_level }}</td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-success" href="{% url 'inventory:transaction_create' %}?type=IN&product={{ p.pk }}">Restock</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-body-secondary py-3">All products are sufficiently stocked.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-clock-history"></i> Recent Transactions</span>
+        <a href="{% url 'inventory:transaction_list' %}" class="small">View all</a>
+      </div>
+      {% include "inventory/_transaction_table.html" with transactions=stats.recent_transactions show_product=True compact=True %}
+    </div>
+  </div>
+</div>
+{% endblock %}
