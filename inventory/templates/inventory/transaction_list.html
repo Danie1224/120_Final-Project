@@ -1,34 +1,45 @@
 {% extends "inventory/base.html" %}
 {% block title %}Transactions{% endblock %}
+{% block page_title %}Stock Transactions{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Transactions</li>{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Stock Transactions</h1>
-  <a href="{% url 'inventory:transaction_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Record Transaction</a>
-</div>
-
-<form method="get" class="card card-body shadow-sm mb-3">
-  <div class="row g-2">
-    <div class="col-md-5">
-      <select name="product" class="form-select">
-        <option value="">All products</option>
-        {% for p in products %}<option value="{{ p.pk }}" {% if p.pk == selected_product %}selected{% endif %}>{{ p.name }} ({{ p.sku }})</option>{% endfor %}
-      </select>
-    </div>
-    <div class="col-md-4">
-      <select name="type" class="form-select">
-        <option value="">All types</option>
-        {% for value, label in type_choices %}<option value="{{ value }}" {% if value == selected_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="col-md-3 d-flex gap-2">
-      <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-funnel"></i> Filter</button>
-      <a class="btn btn-outline-secondary" href="{% url 'inventory:transaction_list' %}" title="Clear">&times;</a>
-    </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <p class="text-body-secondary mb-0">Every stock movement, newest first.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-soft-success" href="{% url 'inventory:transaction_create' %}?type=IN"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Stock In</a>
+    <a class="btn btn-soft-danger" href="{% url 'inventory:transaction_create' %}?type=OUT"><i class="bi bi-box-arrow-up me-1" aria-hidden="true"></i>Stock Out</a>
+    <a class="btn btn-primary" href="{% url 'inventory:transaction_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Record Transaction</a>
   </div>
-</form>
-
-<div class="card shadow-sm">
-  {% include "inventory/_transaction_table.html" with transactions=page_obj show_product=True %}
 </div>
-{% include "inventory/_pagination.html" %}
+
+<div class="card">
+  <form method="get" class="sw-toolbar" aria-label="Filter transactions">
+    <label for="f-product" class="visually-hidden">Product</label>
+    <select id="f-product" name="product" class="form-select" style="min-width:240px">
+      <option value="">All products</option>
+      {% for p in products %}<option value="{{ p.pk }}" {% if p.pk == selected_product %}selected{% endif %}>{{ p.name }} ({{ p.sku }})</option>{% endfor %}
+    </select>
+    <label for="f-type" class="visually-hidden">Type</label>
+    <select id="f-type" name="type" class="form-select">
+      <option value="">All types</option>
+      {% for value, label in type_choices %}<option value="{{ value }}" {% if value == selected_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <div class="d-flex gap-2 ms-sm-auto">
+      <button class="btn btn-light-soft" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply</button>
+      {% if selected_product or selected_type %}<a class="btn btn-light-soft" href="{% url 'inventory:transaction_list' %}"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Clear</a>{% endif %}
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+    {% include "inventory/partials/transaction_table.html" with transactions=page_obj show_product=True %}
+    {% include "inventory/partials/pagination.html" %}
+  {% elif selected_product or selected_type %}
+    {% url 'inventory:transaction_list' as clear_url %}
+    {% include "inventory/partials/empty_state.html" with icon="bi-funnel" title="No matching transactions" text="No stock movements match the selected product and type." secondary_url=clear_url secondary_label="Clear filters" %}
+  {% else %}
+    {% url 'inventory:transaction_create' as create_url %}
+    {% include "inventory/partials/empty_state.html" with icon="bi-arrow-left-right" title="No transactions yet" text="Record a Stock In, Stock Out or Adjustment to start the history." action_url=create_url action_label="Record your first transaction" %}
+  {% endif %}
+</div>
 {% endblock %}

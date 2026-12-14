@@ -65,7 +65,7 @@ def category_create(request):
         category = get_inventory_service().create_category(form.cleaned_data)
         messages.success(request, f'Category "{category.name}" was created.')
         return redirect("inventory:category_list")
-    return render(request, "inventory/form.html", {"form": form, "title": "Add Category",
+    return render(request, "inventory/category_form.html", {"form": form, "title": "Add Category",
                                                     "cancel_url": "inventory:category_list"})
 
 
@@ -78,7 +78,7 @@ def category_update(request, pk):
         category = service.update_category(pk, form.cleaned_data)
         messages.success(request, f'Category "{category.name}" was updated.')
         return redirect("inventory:category_list")
-    return render(request, "inventory/form.html", {"form": form, "title": f"Edit Category: {category.name}",
+    return render(request, "inventory/category_form.html", {"form": form, "title": f"Edit Category: {category.name}",
                                                     "cancel_url": "inventory:category_list"})
 
 
@@ -112,7 +112,7 @@ def supplier_create(request):
         supplier = get_inventory_service().create_supplier(form.cleaned_data)
         messages.success(request, f'Supplier "{supplier.name}" was created.')
         return redirect("inventory:supplier_list")
-    return render(request, "inventory/form.html", {"form": form, "title": "Add Supplier",
+    return render(request, "inventory/supplier_form.html", {"form": form, "title": "Add Supplier",
                                                     "cancel_url": "inventory:supplier_list"})
 
 
@@ -125,7 +125,7 @@ def supplier_update(request, pk):
         supplier = service.update_supplier(pk, form.cleaned_data)
         messages.success(request, f'Supplier "{supplier.name}" was updated.')
         return redirect("inventory:supplier_list")
-    return render(request, "inventory/form.html", {"form": form, "title": f"Edit Supplier: {supplier.name}",
+    return render(request, "inventory/supplier_form.html", {"form": form, "title": f"Edit Supplier: {supplier.name}",
                                                     "cancel_url": "inventory:supplier_list"})
 
 
@@ -182,7 +182,7 @@ def product_create(request):
         product = service.create_product(data, opening_stock=opening_stock, user=request.user)
         messages.success(request, f'Product "{product.name}" was created.')
         return redirect("inventory:product_detail", pk=product.pk)
-    return render(request, "inventory/form.html", {"form": form, "title": "Add Product",
+    return render(request, "inventory/product_form.html", {"form": form, "title": "Add Product",
                                                     "cancel_url": "inventory:product_list"})
 
 
@@ -196,7 +196,7 @@ def product_update(request, pk):
         product = service.update_product(pk, form.cleaned_data)
         messages.success(request, f'Product "{product.name}" was updated.')
         return redirect("inventory:product_detail", pk=pk)
-    return render(request, "inventory/form.html", {
+    return render(request, "inventory/product_form.html", {
         "form": form, "title": f"Edit Product: {product.name}", "cancel_url": "inventory:product_list",
         "note": f"Current quantity: {product.quantity}. Use Stock In / Stock Out / Adjustment to change it.",
     })
@@ -245,7 +245,13 @@ def transaction_create(request):
     if _int_or_none(request.GET.get("product")):
         initial["product"] = int(request.GET["product"])
 
-    form = StockTransactionForm(request.POST or None, initial=initial, products=service.list_products())
+    products = service.list_products()
+    form = StockTransactionForm(request.POST or None, initial=initial, products=products)
+    # current stock per product, shown live next to the product picker
+    stock_info = {
+        str(p.pk): {"name": p.name, "sku": p.sku, "quantity": p.quantity, "reorder_level": p.reorder_level}
+        for p in products
+    }
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         try:
@@ -272,6 +278,6 @@ def transaction_create(request):
 
     title = TRANSACTION_TYPE_LABELS.get(initial.get("transaction_type"), "Record Stock Transaction")
     return render(request, "inventory/transaction_form.html", {
-        "form": form, "title": title,
+        "form": form, "title": title, "stock_info": stock_info,
         "next": "product" if initial.get("product") else "",
     })

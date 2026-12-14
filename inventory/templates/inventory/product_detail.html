@@ -1,43 +1,86 @@
 {% extends "inventory/base.html" %}
 {% load inventory_extras %}
 {% block title %}{{ product.name }}{% endblock %}
+{% block page_title %}Product details{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{% url 'inventory:product_list' %}">Products</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ product.sku }}</li>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <a href="{% url 'inventory:product_list' %}" class="small"><i class="bi bi-arrow-left"></i> Products</a>
-    <h1 class="h3 mb-0">{{ product.name }} {% if product.is_low_stock %}<span class="badge text-bg-warning fs-6 align-middle">Low stock</span>{% endif %}</h1>
-    <span class="font-monospace text-body-secondary">{{ product.sku }}</span>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div class="min-w-0">
+    <h2 class="h3 mb-2">{{ product.name }}</h2>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="sw-chip"><i class="bi bi-upc" aria-hidden="true"></i>{{ product.sku }}</span>
+      {% include "inventory/partials/status_pill.html" with product=product %}
+      <span class="small text-body-secondary">Updated {{ product.updated_at|date:"M j, Y · g:i A" }}</span>
+    </div>
   </div>
-  <div class="d-flex gap-2">
-    <a class="btn btn-success" href="{% url 'inventory:transaction_create' %}?type=IN&product={{ product.pk }}">Stock In</a>
-    <a class="btn btn-danger" href="{% url 'inventory:transaction_create' %}?type=OUT&product={{ product.pk }}">Stock Out</a>
-    <a class="btn btn-secondary" href="{% url 'inventory:transaction_create' %}?type=ADJ&product={{ product.pk }}">Adjust</a>
-    <a class="btn btn-outline-primary" href="{% url 'inventory:product_update' product.pk %}"><i class="bi bi-pencil"></i> Edit</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-soft-success" href="{% url 'inventory:transaction_create' %}?type=IN&amp;product={{ product.pk }}"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Stock In</a>
+    <a class="btn btn-soft-danger" href="{% url 'inventory:transaction_create' %}?type=OUT&amp;product={{ product.pk }}"><i class="bi bi-box-arrow-up me-1" aria-hidden="true"></i>Stock Out</a>
+    <a class="btn btn-soft-info" href="{% url 'inventory:transaction_create' %}?type=ADJ&amp;product={{ product.pk }}"><i class="bi bi-sliders me-1" aria-hidden="true"></i>Adjust</a>
+    <a class="btn btn-primary" href="{% url 'inventory:product_update' product.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</a>
+    <a class="btn btn-light-soft" href="{% url 'inventory:product_delete' product.pk %}" aria-label="Delete {{ product.name }}"
+       data-delete-url="{% url 'inventory:product_delete' product.pk %}" data-delete-name="{{ product.name }}" data-delete-type="product"
+       data-delete-warning="Its stock transaction history will also be deleted."><i class="bi bi-trash3" aria-hidden="true"></i></a>
   </div>
 </div>
 
-<div class="row g-4">
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card sw-stat h-100"><div class="label">Quantity on hand</div>
+    <div class="value {% if product.is_low_stock %}text-warning-emphasis{% endif %}">{{ product.quantity }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card sw-stat h-100"><div class="label">Reorder level</div><div class="value">{{ product.reorder_level }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card sw-stat h-100"><div class="label">Unit price</div><div class="value">{{ product.unit_price|peso }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card sw-stat h-100"><div class="label">Stock value</div><div class="value">{{ product.stock_value|peso }}</div></div></div>
+</div>
+
+<div class="row g-3">
   <div class="col-lg-4">
-    <div class="card shadow-sm">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title-sm"><i class="bi bi-info-circle" aria-hidden="true"></i>Information</h3></div>
       <div class="card-body">
-        <dl class="row mb-0">
-          <dt class="col-6">Quantity</dt><dd class="col-6 fs-5 fw-semibold {% if product.is_low_stock %}text-warning-emphasis{% endif %}">{{ product.quantity }}</dd>
-          <dt class="col-6">Reorder level</dt><dd class="col-6">{{ product.reorder_level }}</dd>
-          <dt class="col-6">Unit price</dt><dd class="col-6">{{ product.unit_price|peso }}</dd>
-          <dt class="col-6">Stock value</dt><dd class="col-6">{{ product.stock_value|peso }}</dd>
-          <dt class="col-6">Category</dt><dd class="col-6">{{ product.category.name }}</dd>
-          <dt class="col-6">Supplier</dt><dd class="col-6">{{ product.supplier.name|default:"—" }}</dd>
-          <dt class="col-6">Created</dt><dd class="col-6 small">{{ product.created_at|date:"M d, Y H:i" }}</dd>
-          <dt class="col-6">Updated</dt><dd class="col-6 small">{{ product.updated_at|date:"M d, Y H:i" }}</dd>
+        <dl class="sw-dl mb-0">
+          <dt>Category</dt><dd><a href="{% url 'inventory:product_list' %}?category={{ product.category.pk }}">{{ product.category.name }}</a></dd>
+          <dt>Supplier</dt><dd>{% if product.supplier %}{{ product.supplier.name }}{% if product.supplier.contact_person %}<div class="sw-cell-sub">{{ product.supplier.contact_person }}{% if product.supplier.phone %} · {{ product.supplier.phone }}{% endif %}</div>{% endif %}{% else %}<span class="text-body-secondary">No supplier</span>{% endif %}</dd>
+          <dt>Description</dt><dd class="mb-3">{{ product.description|default:"—"|linebreaksbr }}</dd>
+          <dt>Created</dt><dd class="mb-0">{{ product.created_at|date:"M j, Y · g:i A" }}</dd>
         </dl>
-        {% if product.description %}<hr><p class="mb-0 small">{{ product.description|linebreaksbr }}</p>{% endif %}
       </div>
     </div>
   </div>
   <div class="col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-header fw-semibold"><i class="bi bi-clock-history"></i> Transaction History</div>
-      {% include "inventory/_transaction_table.html" with transactions=transactions show_product=False %}
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title-sm"><i class="bi bi-clock-history" aria-hidden="true"></i>Transaction History</h3>
+        <a class="small" href="{% url 'inventory:transaction_list' %}?product={{ product.pk }}">Open in Transactions</a>
+      </div>
+      {% if transactions %}
+      <ol class="sw-timeline">
+        {% for t in transactions %}
+        <li>
+          <span class="marker {% if t.transaction_type == 'IN' %}tone-success{% elif t.transaction_type == 'OUT' %}tone-danger{% else %}tone-info{% endif %}" aria-hidden="true">
+            <i class="bi {% if t.transaction_type == 'IN' %}bi-arrow-down-left{% elif t.transaction_type == 'OUT' %}bi-arrow-up-right{% else %}bi-sliders{% endif %}"></i>
+          </span>
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              {% include "inventory/partials/type_badge.html" with txn=t %}
+              {% with q=t|signed_qty %}<span class="ms-1 {% if q|first == '+' %}qty-pos{% else %}qty-neg{% endif %}">{{ q }}</span>{% endwith %}
+              <span class="small text-body-secondary">→ balance {{ t.balance_after }}</span>
+            </div>
+            <span class="meta">{{ t.created_at|date:"M j, Y · g:i A" }}</span>
+          </div>
+          <div class="meta mt-1">By {{ t.performed_by|display_name }}{% if t.remarks %} · “{{ t.remarks }}”{% endif %}</div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+        {% url 'inventory:transaction_create' as txn_url %}
+        {% with pk_str=product.pk|stringformat:"s" %}{% with stock_in_url=txn_url|add:"?type=IN&product="|add:pk_str %}
+        {% include "inventory/partials/empty_state.html" with icon="bi-clock-history" title="No movements yet" text="Record a Stock In to start tracking this product." action_url=stock_in_url action_label="Record Stock In" action_icon="bi-box-arrow-in-down" %}
+        {% endwith %}{% endwith %}
+      {% endif %}
     </div>
   </div>
 </div>

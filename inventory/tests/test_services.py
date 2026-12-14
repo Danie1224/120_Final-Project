@@ -5,6 +5,7 @@ SimpleTestCase forbids database access: if the service touched the Django
 ORM anywhere, these tests would fail. That proves the business logic is
 decoupled from persistence through the Repository Pattern.
 """
+from datetime import date
 from decimal import Decimal
 
 from django.test import SimpleTestCase
@@ -133,3 +134,33 @@ class InventoryServiceTests(SimpleTestCase):
         self.assertEqual(stats.total_stock_value, Decimal("3000.00"))
         self.assertEqual(stats.low_stock_count, 1)
         self.assertEqual(len(stats.recent_transactions), 1)
+
+    def test_stock_by_category_chart_data(self):
+        storage = self.service.create_category({"name": "Storage", "description": ""})
+        ssd = self.service.create_product({
+            "sku": "SSD-1", "name": "SSD", "category": storage, "supplier": None,
+            "unit_price": Decimal("3000.00"), "reorder_level": 2,
+        })
+        self.service.create_category({"name": "Empty", "description": ""})
+        self.service.record_stock_in(self.product.id, 4)   # Networking: 4
+        self.service.record_stock_in(ssd.id, 9)            # Storage: 9
+        self.assertEqual(self.service.get_stock_by_category(), [
+            {"category": "Storage", "quantity": 9},
+            {"category": "Networking", "quantity": 4},
+        ])
+
+    def test_stock_movement_chart_data_for_last_7_days(self):
+        self.service.record_stock_in(self.product.id, 10)
+        self.service.record_stock_out(self.product.id, 3)
+        self.service.record_adjustment(self.product.id, -1)  # adjustments are not charted
+        chart = self.service.get_stock_movement(days=7)
+        self.assertEqual(len(chart["labels"]), 7)
+        self.assertEqual(chart["labels"][-1], date.today().strftime("%b %d"))
+        self.assertEqual(chart["stock_in"], [0, 0, 0, 0, 0, 0, 10])
+        self.assertEqual(chart["stock_out"], [0, 0, 0, 0, 0, 0, 3])
+
+    def test_dashboard_includes_chart_data(self):
+        self.service.record_stock_in(self.product.id, 2)
+        stats = self.service.get_dashboard_stats()
+        self.assertEqual(stats.stock_by_category, [{"category": "Networking", "quantity": 2}])
+        self.assertEqual(sum(stats.stock_movement["stock_in"]), 2)

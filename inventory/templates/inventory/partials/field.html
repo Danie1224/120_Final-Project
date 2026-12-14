@@ -1,0 +1,16 @@
+{% comment %} One form field. Params: field, prefix (optional input-group prefix, e.g. ₱), suffix {% endcomment %}
+<div class="mb-3">
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">(required)</span>{% endif %}</label>
+  {% if prefix or suffix %}
+    <div class="input-group{% if field.errors %} has-validation{% endif %}">
+      {% if prefix %}<span class="input-group-text" aria-hidden="true">{{ prefix }}</span>{% endif %}
+      {{ field }}
+      {% if suffix %}<span class="input-group-text">{{ suffix }}</span>{% endif %}
+      {% for e in field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ e }}</div>{% endfor %}
+    </div>
+  {% else %}
+    {{ field }}
+    {% for e in field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ e }}</div>{% endfor %}
+  {% endif %}
+  {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+</div>

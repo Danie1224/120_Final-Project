@@ -40,6 +40,11 @@ class ProductRepository(BaseRepository[Any]):
     def count_by_category(self, category_id: int) -> int:
         """Number of products that belong to the given category."""
 
+    @abstractmethod
+    def stock_by_category(self) -> list[dict]:
+        """Total quantity on hand per category, largest first:
+        ``[{"category": "Storage", "quantity": 120}, ...]``."""
+
 
 class DjangoProductRepository(DjangoRepository[Product], ProductRepository):
     model = Product
@@ -77,3 +82,11 @@ class DjangoProductRepository(DjangoRepository[Product], ProductRepository):
 
     def count_by_category(self, category_id: int) -> int:
         return Product.objects.filter(category_id=category_id).count()
+
+    def stock_by_category(self) -> list[dict]:
+        rows = (
+            Product.objects.values("category__name")
+            .annotate(total=Sum("quantity"))
+            .order_by("-total", "category__name")
+        )
+        return [{"category": r["category__name"], "quantity": r["total"] or 0} for r in rows]

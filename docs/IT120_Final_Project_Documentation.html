@@ -117,7 +117,8 @@
 <h3>Features</h3>
 <ul>
   <li><b>Authentication:</b> login/logout using Django's authentication system. Every inventory page requires a logged-in user; anonymous visitors are redirected to the login page.</li>
-  <li><b>Dashboard:</b> total products, total categories, total stock value (Σ quantity × unit price, shown in ₱), number and list of low-stock products, and the 10 most recent transactions.</li>
+  <li><b>Dashboard:</b> a greeting based on Asia/Manila time; KPI cards for total products, categories, total stock value (Σ quantity × unit price, in ₱) and low-stock items; a doughnut chart of stock per category and a bar chart of Stock In vs Stock Out for the last 7 days (Chart.js); low-stock alerts with progress bars and a quick Stock In button; and the 10 most recent transactions.</li>
+  <li><b>User interface:</b> a responsive layout (sidebar that collapses to an off-canvas menu on phones) with a light/dark theme toggle, toast notifications, confirmation dialogs for deletes, stock status pills, a live "stock after this transaction" preview on the transaction form, and custom 404/500 pages. It is built with Bootstrap 5, Bootstrap Icons, the Inter font and a custom stylesheet (<code>inventory/static/inventory/css/app.css</code>).</li>
   <li><b>Categories:</b> create, list, edit and delete. A category that still has products cannot be deleted; the user sees a friendly error message.</li>
   <li><b>Suppliers:</b> create, list, edit and delete (name, contact person, phone, email, address).</li>
   <li><b>Products:</b> create, view, edit and delete (unique SKU, name, description, category, optional supplier, unit price, reorder level). Quantity cannot be edited directly; it changes only through stock transactions. An optional opening stock on creation is recorded as a Stock In. The list supports search by name/SKU, filtering by category, a "Low stock only" toggle, highlighted low-stock rows and pagination (10 per page).</li>
@@ -169,7 +170,7 @@ erDiagram
 <p>Versions below are the ones actually installed in the running containers and on the development machine (from <code>pip freeze</code>, <code>postgres --version</code>, <code>docker --version</code>, <code>docker compose version</code> and <code>git --version</code>).</p>
 <table>
   <thead><tr><th>Technology</th><th>Version</th><th>Role in the project</th></tr></thead>
-  <tbody><tr><td><b>Python</b></td><td>3.12.16</td><td>Programming language (inside the <code>python:3.12-slim</code> image)</td></tr><tr><td><b>Django</b></td><td>5.2.20</td><td>Web framework: ORM, auth, admin, templates, forms, messages</td></tr><tr><td><b>PostgreSQL</b></td><td>16.16</td><td>Relational database (<code>postgres:16-alpine</code> image)</td></tr><tr><td><b>psycopg</b></td><td>3.3.10</td><td>PostgreSQL driver for Python (psycopg 3)</td></tr><tr><td><b>Gunicorn</b></td><td>23.0.0</td><td>Production WSGI HTTP server, 3 worker processes</td></tr><tr><td><b>WhiteNoise</b></td><td>6.12.0</td><td>Serves static files directly from Django/Gunicorn</td></tr><tr><td><b>Bootstrap</b></td><td>5.3.3 (CDN)</td><td>Responsive UI framework; Bootstrap Icons 1.11.3</td></tr><tr><td><b>Docker Engine</b></td><td>29.10.1</td><td>Builds images and runs containers (Docker Desktop on Windows, WSL 2)</td></tr><tr><td><b>Docker Compose</b></td><td>v5.8.1</td><td>Defines and runs the 2-service application</td></tr><tr><td><b>Git / GitHub</b></td><td>2.56.0</td><td>Version control and remote repository</td></tr></tbody>
+  <tbody><tr><td><b>Python</b></td><td>3.12.16</td><td>Programming language (inside the <code>python:3.12-slim</code> image)</td></tr><tr><td><b>Django</b></td><td>5.2.20</td><td>Web framework: ORM, auth, admin, templates, forms, messages</td></tr><tr><td><b>PostgreSQL</b></td><td>16.16</td><td>Relational database (<code>postgres:16-alpine</code> image)</td></tr><tr><td><b>psycopg</b></td><td>3.3.10</td><td>PostgreSQL driver for Python (psycopg 3)</td></tr><tr><td><b>Gunicorn</b></td><td>23.0.0</td><td>Production WSGI HTTP server, 3 worker processes</td></tr><tr><td><b>WhiteNoise</b></td><td>6.12.0</td><td>Serves static files directly from Django/Gunicorn</td></tr><tr><td><b>Bootstrap</b></td><td>5.3.3 (CDN)</td><td>Responsive UI framework (light/dark themes); Bootstrap Icons 1.11.3; Inter font</td></tr><tr><td><b>Chart.js</b></td><td>4.4.6 (CDN)</td><td>Dashboard charts (doughnut and bar)</td></tr><tr><td><b>Docker Engine</b></td><td>29.10.1</td><td>Builds images and runs containers (Docker Desktop on Windows, WSL 2)</td></tr><tr><td><b>Docker Compose</b></td><td>v5.8.1</td><td>Defines and runs the 2-service application</td></tr><tr><td><b>Git / GitHub</b></td><td>2.56.0</td><td>Version control and remote repository</td></tr></tbody>
 </table>
 <div class="code-title">requirements.txt</div><pre><code class="language-plaintext">Django&gt;=5.2,&lt;6.0
 psycopg[binary]&gt;=3.2,&lt;4.0
@@ -229,7 +230,7 @@ whitenoise&gt;=6.7,&lt;7.0
     ├── test_views.py             # login required, pages and forms
     └── test_seed.py              # seed command is idempotent</code></pre>
 <p><b>Request flow for a Stock Out:</b> (1) <code>views.transaction_create</code> validates the form; (2) it calls <code>get_inventory_service().record_transaction("OUT", …)</code>; (3) the service opens an atomic unit of work and asks <code>ProductRepository.get_for_update()</code> for the row-locked product; (4) it checks that the new quantity is not negative; (5) it calls <code>products.update()</code> and <code>transactions.add()</code>; (6) the Django repositories translate these into SQL on PostgreSQL. If the rule fails, <code>InsufficientStockError</code> is raised, nothing is saved, and the view shows the message on the form.</p>
-<p class="note"><b>Verified:</b> an automated search of <code>views.py</code> and <code>services/</code> for <code>.objects</code>, <code>select_for_update</code>, <code>.aggregate(</code> and <code>.annotate(</code> found <b>0</b> occurrences. All 14 <code>.objects</code> usages are inside <code>inventory/repositories/</code>.</p>
+<p class="note"><b>Verified:</b> an automated search of <code>views.py</code> and <code>services/</code> for <code>.objects</code>, <code>select_for_update</code>, <code>.aggregate(</code> and <code>.annotate(</code> found <b>0</b> occurrences. All 16 <code>.objects</code> usages are inside <code>inventory/repositories/</code>.</p>
 
 <h3>5. Code Implementation</h3>
 <p>All snippets below are copied directly from the current source files.</p>
@@ -324,7 +325,12 @@ whitenoise&gt;=6.7,&lt;7.0
 
     @abstractmethod
     def count_by_category(self, category_id: int) -&gt; int:
-        &quot;&quot;&quot;Number of products that belong to the given category.&quot;&quot;&quot;</code></pre>
+        &quot;&quot;&quot;Number of products that belong to the given category.&quot;&quot;&quot;
+
+    @abstractmethod
+    def stock_by_category(self) -&gt; list[dict]:
+        &quot;&quot;&quot;Total quantity on hand per category, largest first:
+        ``[{&quot;category&quot;: &quot;Storage&quot;, &quot;quantity&quot;: 120}, ...]``.&quot;&quot;&quot;</code></pre>
 <div class="code-title">inventory/repositories/product_repository.py</div><pre><code class="language-python">class DjangoProductRepository(DjangoRepository[Product], ProductRepository):
     model = Product
 
@@ -360,7 +366,15 @@ whitenoise&gt;=6.7,&lt;7.0
         return Product.objects.filter(sku__iexact=sku).first()
 
     def count_by_category(self, category_id: int) -&gt; int:
-        return Product.objects.filter(category_id=category_id).count()</code></pre>
+        return Product.objects.filter(category_id=category_id).count()
+
+    def stock_by_category(self) -&gt; list[dict]:
+        rows = (
+            Product.objects.values(&quot;category__name&quot;)
+            .annotate(total=Sum(&quot;quantity&quot;))
+            .order_by(&quot;-total&quot;, &quot;category__name&quot;)
+        )
+        return [{&quot;category&quot;: r[&quot;category__name&quot;], &quot;quantity&quot;: r[&quot;total&quot;] or 0} for r in rows]</code></pre>
 <div class="explain"><code>ProductRepository</code> adds product-specific operations to the contract. <code>DjangoProductRepository</code> inherits the generic CRUD from <code>DjangoRepository</code> <b>and</b> the contract from <code>ProductRepository</code>. All ORM details (<code>Q</code> objects for search, <code>F("reorder_level")</code> for low stock, <code>aggregate(Sum(quantity × unit_price))</code> for the stock value, and <code>select_for_update()</code> for row locking) stay inside this class.</div>
 
 <h4>5.4 Other repositories (examples)</h4>
@@ -388,7 +402,32 @@ whitenoise&gt;=6.7,&lt;7.0
             qs = qs.filter(product_id=product_id)
         if transaction_type:
             qs = qs.filter(transaction_type=transaction_type)
-        return qs</code></pre>
+        return qs
+
+    def daily_totals(self, days: int = 7) -&gt; list[dict]:
+        tz = timezone.get_current_timezone()  # Asia/Manila
+        today = timezone.localdate()
+        start = today - timedelta(days=days - 1)
+        rows = (
+            StockTransaction.objects.filter(
+                created_at__gte=datetime.combine(start, time.min, tzinfo=tz),
+                transaction_type__in=[STOCK_IN, STOCK_OUT],
+            )
+            .annotate(day=TruncDate(&quot;created_at&quot;, tzinfo=tz))
+            .values(&quot;day&quot;, &quot;transaction_type&quot;)
+            .annotate(total=Sum(&quot;quantity&quot;))
+            .order_by()
+        )
+        totals = {(r[&quot;day&quot;], r[&quot;transaction_type&quot;]): r[&quot;total&quot;] for r in rows}
+        result = []
+        for offset in range(days):
+            day = start + timedelta(days=offset)
+            result.append({
+                &quot;date&quot;: day,
+                &quot;stock_in&quot;: totals.get((day, STOCK_IN), 0),
+                &quot;stock_out&quot;: totals.get((day, STOCK_OUT), 0),
+            })
+        return result</code></pre>
 <div class="explain">The category repository annotates each category with its product count for the list page; the transaction repository provides <code>get_recent(limit)</code> for the dashboard and <code>filter(product_id, transaction_type)</code> for the history page.</div>
 
 <h4>5.5 Service: dependency injection through the constructor</h4>
@@ -451,6 +490,8 @@ whitenoise&gt;=6.7,&lt;7.0
         low_stock_count=len(low_stock),
         low_stock_products=low_stock,
         recent_transactions=list(self.transactions.get_recent(self.RECENT_TRANSACTIONS_LIMIT)),
+        stock_by_category=self.get_stock_by_category(),
+        stock_movement=self.get_stock_movement(self.CHART_DAYS),
     )</code></pre>
 
 <h4>5.7 Composition root: wiring the Django repositories</h4>
@@ -502,7 +543,13 @@ def transaction_create(request):
     if _int_or_none(request.GET.get(&quot;product&quot;)):
         initial[&quot;product&quot;] = int(request.GET[&quot;product&quot;])
 
-    form = StockTransactionForm(request.POST or None, initial=initial, products=service.list_products())
+    products = service.list_products()
+    form = StockTransactionForm(request.POST or None, initial=initial, products=products)
+    # current stock per product, shown live next to the product picker
+    stock_info = {
+        str(p.pk): {&quot;name&quot;: p.name, &quot;sku&quot;: p.sku, &quot;quantity&quot;: p.quantity, &quot;reorder_level&quot;: p.reorder_level}
+        for p in products
+    }
     if request.method == &quot;POST&quot; and form.is_valid():
         data = form.cleaned_data
         try:
@@ -529,7 +576,7 @@ def transaction_create(request):
 
     title = TRANSACTION_TYPE_LABELS.get(initial.get(&quot;transaction_type&quot;), &quot;Record Stock Transaction&quot;)
     return render(request, &quot;inventory/transaction_form.html&quot;, {
-        &quot;form&quot;: form, &quot;title&quot;: title,
+        &quot;form&quot;: form, &quot;title&quot;: title, &quot;stock_info&quot;: stock_info,
         &quot;next&quot;: &quot;product&quot; if initial.get(&quot;product&quot;) else &quot;&quot;,
     })</code></pre>
 <div class="explain">The views deal only with HTTP concerns: reading the request, validating forms, calling <code>get_inventory_service()</code>, translating service exceptions into messages or form errors, and rendering or redirecting. There is no <code>Model.objects</code> call in <code>views.py</code>.</div>
@@ -565,7 +612,14 @@ def transaction_create(request):
         return next((p for p in self.get_all() if p.sku.lower() == sku.lower()), None)
 
     def count_by_category(self, category_id):
-        return sum(1 for p in self.get_all() if p.category.id == category_id)</code></pre>
+        return sum(1 for p in self.get_all() if p.category.id == category_id)
+
+    def stock_by_category(self):
+        totals = defaultdict(int)
+        for p in self.get_all():
+            totals[p.category.name] += p.quantity
+        rows = [{&quot;category&quot;: name, &quot;quantity&quot;: qty} for name, qty in totals.items()]
+        return sorted(rows, key=lambda r: (-r[&quot;quantity&quot;], r[&quot;category&quot;]))</code></pre>
 <div class="code-title">inventory/tests/test_services.py: InventoryServiceTests.setUp</div><pre><code class="language-python">def setUp(self):
     self.service = InventoryService(
         category_repository=FakeCategoryRepository(),
@@ -589,6 +643,89 @@ def transaction_create(request):
         self.service.delete_category(self.category.id)
     self.assertIsNotNone(self.service.categories.get_by_id(self.category.id))</code></pre>
 <div class="explain"><code>FakeProductRepository</code> implements the same <code>ProductRepository</code> interface with plain Python lists. The service tests inject these fakes. They extend Django's <code>SimpleTestCase</code>, which <b>raises an error on any database query</b>, so the fact that they pass proves that <code>InventoryService</code> contains no ORM access.</div>
+
+<h4>5.10 Dashboard charts through the repositories</h4>
+<p>The dashboard's Chart.js charts (stock quantity per category, and Stock In vs Stock Out for the last 7 days) follow the same rule. The aggregation queries were added as <b>new repository methods</b>, the service shapes them into chart data inside <code>get_dashboard_stats()</code>, and the view still makes a single service call.</p>
+<div class="code-title">Repository interfaces: new abstract methods</div><pre><code class="language-python">class ProductRepository(BaseRepository[Any]):
+    ...
+    @abstractmethod
+    def stock_by_category(self) -&gt; list[dict]:
+        &quot;&quot;&quot;Total quantity on hand per category, largest first:
+        ``[{&quot;category&quot;: &quot;Storage&quot;, &quot;quantity&quot;: 120}, ...]``.&quot;&quot;&quot;
+
+
+class TransactionRepository(BaseRepository[Any]):
+    ...
+    @abstractmethod
+    def daily_totals(self, days: int = 7) -&gt; list[dict]:
+        &quot;&quot;&quot;Stock In / Stock Out quantities for each of the last ``days`` days
+        (oldest first, today last, days without movement included as 0):
+        ``[{&quot;date&quot;: date, &quot;stock_in&quot;: 10, &quot;stock_out&quot;: 4}, ...]``.&quot;&quot;&quot;</code></pre>
+<div class="code-title">inventory/repositories/product_repository.py: DjangoProductRepository.stock_by_category</div><pre><code class="language-python">def stock_by_category(self) -&gt; list[dict]:
+    rows = (
+        Product.objects.values(&quot;category__name&quot;)
+        .annotate(total=Sum(&quot;quantity&quot;))
+        .order_by(&quot;-total&quot;, &quot;category__name&quot;)
+    )
+    return [{&quot;category&quot;: r[&quot;category__name&quot;], &quot;quantity&quot;: r[&quot;total&quot;] or 0} for r in rows]</code></pre>
+<div class="code-title">inventory/repositories/transaction_repository.py: DjangoTransactionRepository.daily_totals</div><pre><code class="language-python">def daily_totals(self, days: int = 7) -&gt; list[dict]:
+    tz = timezone.get_current_timezone()  # Asia/Manila
+    today = timezone.localdate()
+    start = today - timedelta(days=days - 1)
+    rows = (
+        StockTransaction.objects.filter(
+            created_at__gte=datetime.combine(start, time.min, tzinfo=tz),
+            transaction_type__in=[STOCK_IN, STOCK_OUT],
+        )
+        .annotate(day=TruncDate(&quot;created_at&quot;, tzinfo=tz))
+        .values(&quot;day&quot;, &quot;transaction_type&quot;)
+        .annotate(total=Sum(&quot;quantity&quot;))
+        .order_by()
+    )
+    totals = {(r[&quot;day&quot;], r[&quot;transaction_type&quot;]): r[&quot;total&quot;] for r in rows}
+    result = []
+    for offset in range(days):
+        day = start + timedelta(days=offset)
+        result.append({
+            &quot;date&quot;: day,
+            &quot;stock_in&quot;: totals.get((day, STOCK_IN), 0),
+            &quot;stock_out&quot;: totals.get((day, STOCK_OUT), 0),
+        })
+    return result</code></pre>
+<div class="explain">Both are ordinary GROUP BY queries (<code>values()</code> + <code>annotate(Sum(...))</code>). <code>daily_totals</code> truncates timestamps to dates in the <b>Asia/Manila</b> time zone and fills days without movement with 0, so the chart always has 7 bars.</div>
+<div class="code-title">inventory/services/inventory_service.py</div><pre><code class="language-python">def get_stock_by_category(self) -&gt; list[dict]:
+    &quot;&quot;&quot;Doughnut-chart data: quantity on hand per category (empty categories skipped).&quot;&quot;&quot;
+    return [row for row in self.products.stock_by_category() if row[&quot;quantity&quot;] &gt; 0]</code></pre>
+<div class="code-title">inventory/services/inventory_service.py</div><pre><code class="language-python">def get_stock_movement(self, days: int = 7) -&gt; dict:
+    &quot;&quot;&quot;Bar-chart data: Stock In vs Stock Out per day for the last ``days`` days.&quot;&quot;&quot;
+    rows = self.transactions.daily_totals(days=days)
+    return {
+        &quot;labels&quot;: [row[&quot;date&quot;].strftime(&quot;%b %d&quot;) for row in rows],
+        &quot;stock_in&quot;: [row[&quot;stock_in&quot;] for row in rows],
+        &quot;stock_out&quot;: [row[&quot;stock_out&quot;] for row in rows],
+    }</code></pre>
+<div class="code-title">inventory/tests/fakes.py: FakeTransactionRepository.daily_totals</div><pre><code class="language-python">def daily_totals(self, days=7):
+    start = date.today() - timedelta(days=days - 1)
+    result = []
+    for offset in range(days):
+        day = start + timedelta(days=offset)
+        moves = [t for t in self.get_all() if t.created_at.date() == day]
+        result.append({
+            &quot;date&quot;: day,
+            &quot;stock_in&quot;: sum(t.quantity for t in moves if t.transaction_type == &quot;IN&quot;),
+            &quot;stock_out&quot;: sum(t.quantity for t in moves if t.transaction_type == &quot;OUT&quot;),
+        })
+    return result</code></pre>
+<div class="code-title">inventory/tests/test_services.py</div><pre><code class="language-python">def test_stock_movement_chart_data_for_last_7_days(self):
+    self.service.record_stock_in(self.product.id, 10)
+    self.service.record_stock_out(self.product.id, 3)
+    self.service.record_adjustment(self.product.id, -1)  # adjustments are not charted
+    chart = self.service.get_stock_movement(days=7)
+    self.assertEqual(len(chart[&quot;labels&quot;]), 7)
+    self.assertEqual(chart[&quot;labels&quot;][-1], date.today().strftime(&quot;%b %d&quot;))
+    self.assertEqual(chart[&quot;stock_in&quot;], [0, 0, 0, 0, 0, 0, 10])
+    self.assertEqual(chart[&quot;stock_out&quot;], [0, 0, 0, 0, 0, 0, 3])</code></pre>
+<div class="explain">The fakes implement the new methods too, so the chart logic is unit-tested without a database, the same as every other business rule.</div>
 
 <h3>6. Architecture Diagram</h3>
 <h4>6.1 Layered architecture</h4>
@@ -628,6 +765,7 @@ classDiagram
         +get_for_update(product_id)
         +get_by_sku(sku)
         +count_by_category(category_id)
+        +stock_by_category()
     }
     class CategoryRepository {
         &lt;&lt;abstract&gt;&gt;
@@ -643,6 +781,7 @@ classDiagram
         &lt;&lt;abstract&gt;&gt;
         +get_recent(limit)
         +filter(product_id, transaction_type)
+        +daily_totals(days)
     }
     class InventoryService {
         +record_stock_in()
@@ -650,6 +789,8 @@ classDiagram
         +record_adjustment()
         +delete_category()
         +get_dashboard_stats()
+        +get_stock_by_category()
+        +get_stock_movement(days)
         -_record()
     }
     BaseRepository <|-- DjangoRepository
@@ -676,7 +817,7 @@ classDiagram
 <h4>Benefits</h4>
 <ul>
   <li><b>Separation of concerns:</b> each layer has one responsibility; code is easier to read, review and maintain.</li>
-  <li><b>Testability:</b> the 14 service tests run against in-memory fakes with no database.</li>
+  <li><b>Testability:</b> the 17 service tests run against in-memory fakes with no database.</li>
   <li><b>Single source of truth for queries:</b> optimizations such as <code>select_related</code> and <code>annotate(Count(...))</code> are written once.</li>
   <li><b>Swappable persistence:</b> changing the database or ORM affects only <code>repositories/</code> and <code>get_inventory_service()</code>.</li>
   <li><b>Safer stock handling:</b> locking and atomicity are enforced in one place that no view can bypass.</li>
@@ -979,7 +1120,7 @@ DJANGO_SUPERUSER_PASSWORD=change-me-admin-password
 <section class="major" id="testing">
 <h2 class="section">VI. Testing Results</h2>
 <h3>Automated Tests</h3>
-<p>The automated suite was run <b>inside the running web container against PostgreSQL</b> with <code>docker compose exec web python manage.py test -v 2</code>. Result: <b>35 tests, all passed</b>, in 2.566 s.</p>
+<p>The automated suite was run <b>inside the running web container against PostgreSQL</b> with <code>docker compose exec web python manage.py test -v 2</code>. Result: <b>45 tests, all passed</b>, in 4.193 s.</p>
 <table>
   <thead><tr><th>Module</th><th>What it tests</th></tr></thead>
   <tbody>
@@ -990,7 +1131,7 @@ DJANGO_SUPERUSER_PASSWORD=change-me-admin-password
   </tbody>
 </table>
 <div class="code-title">Actual output: docker compose exec web python manage.py test -v 2</div>
-<pre class="terminal">Found 35 test(s).
+<pre class="terminal">Found 45 test(s).
 Creating test database for alias &#x27;default&#x27; (&#x27;test_inventory_db&#x27;)...
 Operations to perform:
   Synchronize unmigrated apps: humanize, messages, runserver_nostatic, staticfiles
@@ -1027,13 +1168,20 @@ test_get_for_update_returns_product (inventory.tests.test_repositories.ProductRe
 test_get_low_stock_includes_items_at_reorder_level (inventory.tests.test_repositories.ProductRepositoryTests.test_get_low_stock_includes_items_at_reorder_level) ... ok
 test_search_by_name_and_sku (inventory.tests.test_repositories.ProductRepositoryTests.test_search_by_name_and_sku) ... ok
 test_search_filters_category_and_low_stock (inventory.tests.test_repositories.ProductRepositoryTests.test_search_filters_category_and_low_stock) ... ok
+test_stock_by_category (inventory.tests.test_repositories.ProductRepositoryTests.test_stock_by_category) ... ok
 test_total_stock_value (inventory.tests.test_repositories.ProductRepositoryTests.test_total_stock_value) ... ok
 test_stock_movements_persist (inventory.tests.test_repositories.ServiceWithDjangoRepositoriesTests.test_stock_movements_persist) ... ok
+test_daily_totals_last_7_days (inventory.tests.test_repositories.TransactionRepositoryTests.test_daily_totals_last_7_days) ... ok
 test_filter_by_product_and_type (inventory.tests.test_repositories.TransactionRepositoryTests.test_filter_by_product_and_type) ... ok
 test_get_recent_newest_first (inventory.tests.test_repositories.TransactionRepositoryTests.test_get_recent_newest_first) ... ok
 test_seed_is_idempotent (inventory.tests.test_seed.SeedCommandTests.test_seed_is_idempotent) ... ok
 test_cannot_delete_category_with_products (inventory.tests.test_views.ViewTests.test_cannot_delete_category_with_products) ... ok
 test_create_category_via_form (inventory.tests.test_views.ViewTests.test_create_category_via_form) ... ok
+test_custom_404_page (inventory.tests.test_views.ViewTests.test_custom_404_page) ... Not Found: /does-not-exist/
+ok
+test_dashboard_renders_chart_data_and_greeting (inventory.tests.test_views.ViewTests.test_dashboard_renders_chart_data_and_greeting) ... ok
+test_list_pages_use_delete_modal (inventory.tests.test_views.ViewTests.test_list_pages_use_delete_modal) ... ok
+test_login_page_is_redesigned (inventory.tests.test_views.ViewTests.test_login_page_is_redesigned) ... ok
 test_login_page_loads (inventory.tests.test_views.ViewTests.test_login_page_loads) ... ok
 test_missing_product_returns_404 (inventory.tests.test_views.ViewTests.test_missing_product_returns_404) ... Not Found: /products/9999/
 ok
@@ -1041,8 +1189,10 @@ test_pages_load_when_logged_in (inventory.tests.test_views.ViewTests.test_pages_
 test_pages_require_login (inventory.tests.test_views.ViewTests.test_pages_require_login) ... ok
 test_product_create_with_opening_stock (inventory.tests.test_views.ViewTests.test_product_create_with_opening_stock) ... ok
 test_stock_in_and_stock_out_via_form (inventory.tests.test_views.ViewTests.test_stock_in_and_stock_out_via_form) ... ok
+test_transaction_form_exposes_current_stock (inventory.tests.test_views.ViewTests.test_transaction_form_exposes_current_stock) ... ok
 test_adjustment_can_be_negative_but_not_below_zero (inventory.tests.test_services.InventoryServiceTests.test_adjustment_can_be_negative_but_not_below_zero) ... ok
 test_category_with_products_cannot_be_deleted (inventory.tests.test_services.InventoryServiceTests.test_category_with_products_cannot_be_deleted) ... ok
+test_dashboard_includes_chart_data (inventory.tests.test_services.InventoryServiceTests.test_dashboard_includes_chart_data) ... ok
 test_dashboard_stats (inventory.tests.test_services.InventoryServiceTests.test_dashboard_stats) ... ok
 test_empty_category_can_be_deleted (inventory.tests.test_services.InventoryServiceTests.test_empty_category_can_be_deleted) ... ok
 test_invalid_quantities_are_rejected (inventory.tests.test_services.InventoryServiceTests.test_invalid_quantities_are_rejected) ... ok
@@ -1050,14 +1200,16 @@ test_low_stock_detection (inventory.tests.test_services.InventoryServiceTests.te
 test_new_product_starts_with_zero_quantity (inventory.tests.test_services.InventoryServiceTests.test_new_product_starts_with_zero_quantity) ... ok
 test_opening_stock_is_recorded_as_stock_in (inventory.tests.test_services.InventoryServiceTests.test_opening_stock_is_recorded_as_stock_in) ... ok
 test_record_transaction_dispatches_by_type (inventory.tests.test_services.InventoryServiceTests.test_record_transaction_dispatches_by_type) ... ok
+test_stock_by_category_chart_data (inventory.tests.test_services.InventoryServiceTests.test_stock_by_category_chart_data) ... ok
 test_stock_in_increases_quantity (inventory.tests.test_services.InventoryServiceTests.test_stock_in_increases_quantity) ... ok
+test_stock_movement_chart_data_for_last_7_days (inventory.tests.test_services.InventoryServiceTests.test_stock_movement_chart_data_for_last_7_days) ... ok
 test_stock_out_below_zero_raises_error_and_changes_nothing (inventory.tests.test_services.InventoryServiceTests.test_stock_out_below_zero_raises_error_and_changes_nothing) ... ok
 test_stock_out_decreases_quantity (inventory.tests.test_services.InventoryServiceTests.test_stock_out_decreases_quantity) ... ok
 test_unknown_product_raises_not_found (inventory.tests.test_services.InventoryServiceTests.test_unknown_product_raises_not_found) ... ok
 test_update_product_ignores_quantity (inventory.tests.test_services.InventoryServiceTests.test_update_product_ignores_quantity) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 2.566s
+Ran 45 tests in 4.193s
 
 OK
 Destroying test database for alias &#x27;default&#x27; (&#x27;test_inventory_db&#x27;)...</pre>
@@ -1143,10 +1295,10 @@ docker compose version</pre></figcaption>
 
 <figure class="shot">
   <div class="shot-box">
-    <img src="screenshots/09-dashboard.png" alt="dashboard with totals, ₱ stock value, low-stock list, recent transactions" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <img src="screenshots/09-dashboard.png" alt="dashboard with KPI cards, ₱ stock value, charts, low-stock alerts, recent transactions" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
     <div class="shot-placeholder"><b>Screenshot 09</b><br>Place file <code>docs/screenshots/09-dashboard.png</code></div>
   </div>
-  <figcaption><b>Figure 9.</b> dashboard with totals, ₱ stock value, low-stock list, recent transactions<pre class="cmd">Log in as admin → Dashboard</pre></figcaption>
+  <figcaption><b>Figure 9.</b> dashboard with KPI cards, ₱ stock value, charts, low-stock alerts, recent transactions<pre class="cmd">Log in as admin → Dashboard</pre></figcaption>
 </figure>
 
 <figure class="shot">
@@ -1178,7 +1330,7 @@ docker compose version</pre></figcaption>
     <img src="screenshots/13-category-delete-error.png" alt="deleting a category that still has products is blocked" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
     <div class="shot-placeholder"><b>Screenshot 13</b><br>Place file <code>docs/screenshots/13-category-delete-error.png</code></div>
   </div>
-  <figcaption><b>Figure 13.</b> deleting a category that still has products is blocked<pre class="cmd">Categories → Networking → Delete → Yes, delete  (shows &quot;Cannot delete category …&quot;)</pre></figcaption>
+  <figcaption><b>Figure 13.</b> deleting a category that still has products is blocked<pre class="cmd">Categories → trash icon on Networking → Delete in the dialog  (error toast &quot;Cannot delete category …&quot;)</pre></figcaption>
 </figure>
 
 <figure class="shot">
@@ -1418,7 +1570,7 @@ flowchart LR
 <h2 class="section">X. Conclusion</h2>
 <p>The project delivers a working, Dockerized Inventory Management System built with Django and PostgreSQL. It supports authentication, a dashboard, full management of categories, suppliers and products, and atomic stock transactions that never allow negative stock, with low-stock alerts and complete transaction history.</p>
 <p>The <b>Repository Pattern</b> organizes the code into clear layers: views handle HTTP, <code>InventoryService</code> enforces the business rules, and repositories are the only code that touches the ORM. Dependency injection through the service constructor made it possible to test every business rule with in-memory fake repositories, which proves that the logic is independent of the database.</p>
-<p>With <b>Docker and Docker Compose</b>, the application and its database run as two isolated, communicating containers with port mapping, environment-based configuration, a health-checked start order and a named volume that keeps the data across container restarts and removals. All 35 automated tests and all manual test cases passed inside this containerized environment.</p>
+<p>With <b>Docker and Docker Compose</b>, the application and its database run as two isolated, communicating containers with port mapping, environment-based configuration, a health-checked start order and a named volume that keeps the data across container restarts and removals. All 45 automated tests and all manual test cases passed inside this containerized environment.</p>
 <p>The work showed how a design pattern and containerization complement each other: the pattern makes the code maintainable and testable, and Docker makes the whole system portable, reproducible and ready for DevOps practices such as CI/CD.</p>
 </section>
 

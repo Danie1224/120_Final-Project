@@ -250,6 +250,126 @@ class InventoryServiceTests(SimpleTestCase):          # SimpleTestCase = DB acce
 
 Django's `SimpleTestCase` raises an error on any database query. Because these tests pass, the service demonstrably contains no ORM calls.
 
+### 5.9 Dashboard charts through the repositories
+
+The dashboard's two Chart.js charts (stock per category and Stock In vs Stock Out for the last 7 days) follow the same rule: the aggregation queries are **new repository methods**, the service shapes the data for the charts, and the view only passes `stats` to the template.
+
+**Interfaces** (`product_repository.py`, `transaction_repository.py`):
+
+```python
+class ProductRepository(BaseRepository[Any]):
+    ...
+    @abstractmethod
+    def stock_by_category(self) -> list[dict]:
+        """Total quantity on hand per category, largest first:
+        ``[{"category": "Storage", "quantity": 120}, ...]``."""
+
+
+class TransactionRepository(BaseRepository[Any]):
+    ...
+    @abstractmethod
+    def daily_totals(self, days: int = 7) -> list[dict]:
+        """Stock In / Stock Out quantities for each of the last ``days`` days
+        (oldest first, today last, days without movement included as 0):
+        ``[{"date": date, "stock_in": 10, "stock_out": 4}, ...]``."""
+```
+
+**Django implementations:** `values()` + `annotate(Sum())` for the group-by, and `TruncDate(..., tzinfo=Asia/Manila)` so that days follow local time:
+
+```python
+# DjangoProductRepository
+def stock_by_category(self) -> list[dict]:
+    rows = (
+        Product.objects.values("category__name")
+        .annotate(total=Sum("quantity"))
+        .order_by("-total", "category__name")
+    )
+    return [{"category": r["category__name"], "quantity": r["total"] or 0} for r in rows]
+```
+
+```python
+# DjangoTransactionRepository
+def daily_totals(self, days: int = 7) -> list[dict]:
+    tz = timezone.get_current_timezone()  # Asia/Manila
+    today = timezone.localdate()
+    start = today - timedelta(days=days - 1)
+    rows = (
+        StockTransaction.objects.filter(
+            created_at__gte=datetime.combine(start, time.min, tzinfo=tz),
+            transaction_type__in=[STOCK_IN, STOCK_OUT],
+        )
+        .annotate(day=TruncDate("created_at", tzinfo=tz))
+        .values("day", "transaction_type")
+        .annotate(total=Sum("quantity"))
+        .order_by()
+    )
+    totals = {(r["day"], r["transaction_type"]): r["total"] for r in rows}
+    result = []
+    for offset in range(days):
+        day = start + timedelta(days=offset)
+        result.append({
+            "date": day,
+            "stock_in": totals.get((day, STOCK_IN), 0),
+            "stock_out": totals.get((day, STOCK_OUT), 0),
+        })
+    return result
+```
+
+**Service** (`inventory_service.py`). It turns repository rows into chart-ready lists and is used by `get_dashboard_stats()`:
+
+```python
+def get_stock_by_category(self) -> list[dict]:
+    """Doughnut-chart data: quantity on hand per category (empty categories skipped)."""
+    return [row for row in self.products.stock_by_category() if row["quantity"] > 0]
+
+def get_stock_movement(self, days: int = 7) -> dict:
+    """Bar-chart data: Stock In vs Stock Out per day for the last ``days`` days."""
+    rows = self.transactions.daily_totals(days=days)
+    return {
+        "labels": [row["date"].strftime("%b %d") for row in rows],
+        "stock_in": [row["stock_in"] for row in rows],
+        "stock_out": [row["stock_out"] for row in rows],
+    }
+```
+
+**Fakes and tests.** The in-memory fakes implement the same two methods, so the chart logic is unit-tested without a database:
+
+```python
+# FakeProductRepository
+def stock_by_category(self):
+    totals = defaultdict(int)
+    for p in self.get_all():
+        totals[p.category.name] += p.quantity
+    rows = [{"category": name, "quantity": qty} for name, qty in totals.items()]
+    return sorted(rows, key=lambda r: (-r["quantity"], r["category"]))
+
+# FakeTransactionRepository
+def daily_totals(self, days=7):
+    start = date.today() - timedelta(days=days - 1)
+    result = []
+    for offset in range(days):
+        day = start + timedelta(days=offset)
+        moves = [t for t in self.get_all() if t.created_at.date() == day]
+        result.append({
+            "date": day,
+            "stock_in": sum(t.quantity for t in moves if t.transaction_type == "IN"),
+            "stock_out": sum(t.quantity for t in moves if t.transaction_type == "OUT"),
+        })
+    return result
+```
+
+```python
+def test_stock_movement_chart_data_for_last_7_days(self):
+    self.service.record_stock_in(self.product.id, 10)
+    self.service.record_stock_out(self.product.id, 3)
+    self.service.record_adjustment(self.product.id, -1)  # adjustments are not charted
+    chart = self.service.get_stock_movement(days=7)
+    self.assertEqual(len(chart["labels"]), 7)
+    self.assertEqual(chart["labels"][-1], date.today().strftime("%b %d"))
+    self.assertEqual(chart["stock_in"], [0, 0, 0, 0, 0, 0, 10])
+    self.assertEqual(chart["stock_out"], [0, 0, 0, 0, 0, 0, 3])
+```
+
 ## 6. Architecture Diagram
 
 ### 6.1 Layered architecture
@@ -301,11 +421,13 @@ classDiagram
         +get_for_update(id)
         +get_by_sku(sku)
         +count_by_category(category_id)
+        +stock_by_category()
     }
     class TransactionRepository {
         <<abstract>>
         +get_recent(limit)
         +filter(product_id, type)
+        +daily_totals(days)
     }
     class InventoryService {
         -categories: CategoryRepository
@@ -317,6 +439,8 @@ classDiagram
         +record_adjustment()
         +delete_category()
         +get_dashboard_stats()
+        +get_stock_by_category()
+        +get_stock_movement(days)
     }
 
     BaseRepository <|-- DjangoRepository

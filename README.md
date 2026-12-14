@@ -7,7 +7,8 @@ IT 120 Final Project: a web-based inventory management system built with **Djang
 ## Features
 
 - **Login / logout** (Django auth). Every inventory page requires login.
-- **Dashboard:** total products, total categories, total stock value (Σ qty × unit price, in ₱), low-stock count and list, and the 10 most recent transactions.
+- **Dashboard:** greeting, KPI cards (total products, categories, total stock value Σ qty × unit price in ₱, low-stock count), a **doughnut chart** of stock per category and a **bar chart** of Stock In vs Stock Out for the last 7 days (Chart.js), low-stock alerts with progress bars, and the 10 most recent transactions.
+- **Modern UI:** "StockWise Inventory" design with a sidebar layout (off-canvas on mobile), **light/dark mode**, toast notifications, delete confirmation dialogs, stock status pills, and custom 404/500 pages. Built with Bootstrap 5 + `inventory/static/inventory/css/app.css`.
 - **Categories:** full CRUD. A category that still has products cannot be deleted; you get a friendly error message instead.
 - **Suppliers:** full CRUD (name, contact person, phone, email, address).
 - **Products:** full CRUD with a unique SKU, category, optional supplier, unit price, and reorder level. Search by name or SKU, filter by category, and toggle **Low stock only**. Low-stock rows are highlighted. 10 products per page.
@@ -20,7 +21,7 @@ IT 120 Final Project: a web-based inventory management system built with **Djang
 | Layer | Technology |
 |---|---|
 | Language | Python 3.12 |
-| Web framework | Django 5.2 (templates) + Bootstrap 5 (CDN) |
+| Web framework | Django 5.2 (templates) + Bootstrap 5, Bootstrap Icons, Inter, Chart.js (CDN) |
 | Database | PostgreSQL 16 (`postgres:16-alpine`) via psycopg 3 |
 | App server | Gunicorn (3 workers) |
 | Static files | WhiteNoise |

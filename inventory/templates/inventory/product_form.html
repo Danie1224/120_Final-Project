@@ -1,0 +1,18 @@
+{% extends "inventory/form_base.html" %}
+{% block section_crumb %}<li class="breadcrumb-item"><a href="{% url 'inventory:product_list' %}">Products</a></li>{% endblock %}
+{% block form_icon %}bi-box-seam{% endblock %}
+{% block form_subtitle %}{% if form.instance.pk %}Quantity changes only through stock transactions.{% else %}Quantity starts at the opening stock you enter.{% endif %} Fields marked * are required.{% endblock %}
+{% block fields %}
+  <div class="row g-3 g-md-4">
+    <div class="col-md-5">{% include "inventory/partials/field.html" with field=form.sku %}</div>
+    <div class="col-md-7">{% include "inventory/partials/field.html" with field=form.name %}</div>
+    <div class="col-md-6">{% include "inventory/partials/field.html" with field=form.category %}</div>
+    <div class="col-md-6">{% include "inventory/partials/field.html" with field=form.supplier %}</div>
+    <div class="col-md-6">{% include "inventory/partials/field.html" with field=form.unit_price prefix="₱" %}</div>
+    <div class="col-md-6">{% include "inventory/partials/field.html" with field=form.reorder_level suffix="units" %}</div>
+    {% if form.opening_stock %}
+    <div class="col-md-6">{% include "inventory/partials/field.html" with field=form.opening_stock suffix="units" %}</div>
+    {% endif %}
+    <div class="col-12">{% include "inventory/partials/field.html" with field=form.description %}</div>
+  </div>
+{% endblock %}

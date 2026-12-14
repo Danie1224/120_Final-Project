@@ -31,6 +31,9 @@ class BootstrapFormMixin:
                 attrs = self.fields[name].widget.attrs
                 if "is-invalid" not in attrs.get("class", ""):
                     attrs["class"] = f"{attrs.get('class', '')} is-invalid".strip()
+                # screen readers: mark invalid and point at the error message
+                attrs["aria-invalid"] = "true"
+                attrs["aria-describedby"] = f"{self[name].auto_id}_error"
 
 
 class CategoryForm(BootstrapFormMixin, forms.ModelForm):

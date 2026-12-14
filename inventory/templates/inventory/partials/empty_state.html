@@ -1,0 +1,10 @@
+{% comment %} Params: icon, title, text, action_url (optional), action_label, action_icon, secondary_url, secondary_label {% endcomment %}
+<div class="sw-empty">
+  <div class="sw-empty-icon" aria-hidden="true"><i class="bi {{ icon|default:'bi-inbox' }}"></i></div>
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center">
+    {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary"><i class="bi {{ action_icon|default:'bi-plus-lg' }} me-1" aria-hidden="true"></i>{{ action_label }}</a>{% endif %}
+    {% if secondary_url %}<a href="{{ secondary_url }}" class="btn btn-light-soft">{{ secondary_label }}</a>{% endif %}
+  </div>
+</div>

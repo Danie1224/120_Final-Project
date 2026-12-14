@@ -88,3 +88,37 @@ class ViewTests(TestCase):
         product = DjangoProductRepository().get_by_sku("MS-1")
         self.assertRedirects(response, reverse("inventory:product_detail", args=[product.pk]))
         self.assertEqual(product.quantity, 8)
+
+    # ---- redesigned UI -------------------------------------------------------
+    def test_dashboard_renders_chart_data_and_greeting(self):
+        self.login()
+        get_inventory_service().record_stock_in(self.product.pk, 7)
+        response = self.client.get(reverse("inventory:dashboard"))
+        self.assertContains(response, 'id="stock-by-category-data"')
+        self.assertContains(response, 'id="stock-movement-data"')
+        self.assertContains(response, '"category": "Peripherals", "quantity": 7')
+        self.assertContains(response, ", tester")          # "Good morning, tester"
+        self.assertContains(response, "inventory/css/app.css")
+
+    def test_list_pages_use_delete_modal(self):
+        self.login()
+        response = self.client.get(reverse("inventory:product_list"))
+        self.assertContains(response, 'id="deleteModal"')
+        self.assertContains(response, 'data-delete-url="%s"' % reverse("inventory:product_delete", args=[self.product.pk]))
+
+    def test_transaction_form_exposes_current_stock(self):
+        self.login()
+        response = self.client.get(reverse("inventory:transaction_create") + "?product=%d" % self.product.pk)
+        self.assertContains(response, 'id="stock-info"')
+        self.assertContains(response, '"quantity": 0')
+
+    def test_custom_404_page(self):
+        self.login()
+        response = self.client.get("/does-not-exist/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Page not found", status_code=404)
+
+    def test_login_page_is_redesigned(self):
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, "StockWise Inventory")
+        self.assertContains(response, 'data-password-toggle="id_password"')

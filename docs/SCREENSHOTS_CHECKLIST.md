@@ -53,7 +53,7 @@ Run every command from the project folder (`C:\Projects\InventoryManagement_syst
   Open http://localhost:8000 (redirects to /accounts/login/)
   ```
 
-- [ ] **`09-dashboard.png`**: dashboard with totals, ₱ stock value, low-stock list, recent transactions
+- [ ] **`09-dashboard.png`**: dashboard with KPI cards, ₱ stock value, charts, low-stock alerts, recent transactions
   ```text
   Log in as admin → Dashboard
   ```
@@ -75,7 +75,7 @@ Run every command from the project folder (`C:\Projects\InventoryManagement_syst
 
 - [ ] **`13-category-delete-error.png`**: deleting a category that still has products is blocked
   ```text
-  Categories → Networking → Delete → Yes, delete  (shows "Cannot delete category …")
+  Categories → trash icon on Networking → Delete in the dialog  (error toast "Cannot delete category …")
   ```
 
 - [ ] **`14-admin.png`**: Django admin with all models registered

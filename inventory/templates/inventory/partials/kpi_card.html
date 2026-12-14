@@ -1,0 +1,13 @@
+{% comment %}
+  KPI card. Params: label, value, icon, tone (primary|success|warning|danger|info), hint (optional), href (optional), extra_class
+{% endcomment %}
+{% if href %}<a href="{{ href }}" class="card sw-kpi {{ extra_class }}" aria-label="{{ label }}: {{ value }}. {{ hint }}">{% else %}<div class="card sw-kpi {{ extra_class }}">{% endif %}
+  <div class="card-body">
+    <div class="min-w-0">
+      <div class="sw-kpi-label">{{ label }}</div>
+      <div class="sw-kpi-value">{{ value }}</div>
+      {% if hint %}<div class="sw-kpi-hint">{{ hint }}{% if href %} <i class="bi bi-arrow-right-short" aria-hidden="true"></i>{% endif %}</div>{% endif %}
+    </div>
+    <span class="sw-icon-badge tone-{{ tone|default:'primary' }}" aria-hidden="true"><i class="bi {{ icon }}"></i></span>
+  </div>
+{% if href %}</a>{% else %}</div>{% endif %}

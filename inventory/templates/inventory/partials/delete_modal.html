@@ -1,0 +1,27 @@
+{% comment %}
+  One shared confirmation modal. Any element with data-delete-url opens it (see app.js);
+  the form POSTs to that URL with the CSRF token. Without JavaScript the trigger's href
+  falls back to the confirm page.
+{% endcomment %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="">{% csrf_token %}
+        <div class="modal-body p-4">
+          <div class="d-flex gap-3">
+            <span class="sw-modal-icon tone-danger flex-shrink-0" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+            <div>
+              <h2 class="h5 mb-1" id="deleteModalTitle">Delete <span data-delete-type>item</span>?</h2>
+              <p class="mb-2 text-body-secondary">You are about to permanently delete <strong class="text-body" data-delete-name>this item</strong>. This action cannot be undone.</p>
+              <div class="sw-callout danger d-none" data-delete-warning></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light-soft" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

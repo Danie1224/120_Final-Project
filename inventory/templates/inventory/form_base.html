@@ -1,0 +1,32 @@
+{% extends "inventory/base.html" %}
+{% comment %}
+  Shared create/edit layout. Children fill: section_crumb, form_icon, form_subtitle, fields.
+  Context from the view: form, title, cancel_url, note (optional).
+{% endcomment %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block breadcrumb %}{% block section_crumb %}{% endblock %}<li class="breadcrumb-item active" aria-current="page">{% if form.instance.pk %}Edit{% else %}New{% endif %}</li>{% endblock %}
+
+{% block content %}
+<div class="card sw-form-card">
+  <div class="card-header d-flex align-items-center gap-3">
+    <span class="sw-icon-badge tone-primary" aria-hidden="true"><i class="bi {% block form_icon %}bi-pencil-square{% endblock %}"></i></span>
+    <div>
+      <h2 class="h5 mb-0">{{ title }}</h2>
+      <p class="small text-body-secondary mb-0">{% block form_subtitle %}Fields marked * are required.{% endblock %}</p>
+    </div>
+  </div>
+  <form method="post" novalidate data-loading>
+    {% csrf_token %}
+    <div class="card-body">
+      {% include "inventory/partials/non_field_errors.html" %}
+      {% if note %}<div class="sw-callout info mb-3"><i class="bi bi-info-circle" aria-hidden="true"></i><div>{{ note }}</div></div>{% endif %}
+      {% block fields %}{% endblock %}
+    </div>
+    <div class="sw-form-footer">
+      <a href="{% url cancel_url %}" class="btn btn-light-soft">Cancel</a>
+      <button type="submit" class="btn btn-primary" data-loading-text="Saving…"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

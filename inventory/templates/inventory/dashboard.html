@@ -1,70 +1,206 @@
 {% extends "inventory/base.html" %}
-{% load inventory_extras %}
+{% load inventory_extras humanize %}
 {% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Dashboard</li>{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Dashboard</h1>
-  <div class="btn-group">
-    <a class="btn btn-success" href="{% url 'inventory:transaction_create' %}?type=IN"><i class="bi bi-box-arrow-in-down"></i> Stock In</a>
-    <a class="btn btn-danger" href="{% url 'inventory:transaction_create' %}?type=OUT"><i class="bi bi-box-arrow-up"></i> Stock Out</a>
-    <a class="btn btn-secondary" href="{% url 'inventory:transaction_create' %}?type=ADJ"><i class="bi bi-sliders"></i> Adjust</a>
+{% now "l, F j, Y" as today %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div>
+    <h2 class="h3 mb-1">{% greeting %}, {{ user|display_name }} <span aria-hidden="true">👋</span></h2>
+    <p class="text-body-secondary mb-0">{{ today }} · Here's what's happening with your inventory.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-soft-success" href="{% url 'inventory:transaction_create' %}?type=IN"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Stock In</a>
+    <a class="btn btn-soft-danger" href="{% url 'inventory:transaction_create' %}?type=OUT"><i class="bi bi-box-arrow-up me-1" aria-hidden="true"></i>Stock Out</a>
+    <a class="btn btn-primary" href="{% url 'inventory:product_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New Product</a>
   </div>
 </div>
 
+<!-- KPI cards -->
 <div class="row g-3 mb-4">
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card shadow-sm h-100"><div class="card-body d-flex justify-content-between">
-      <div><div class="text-body-secondary">Total Products</div><div class="stat-value">{{ stats.total_products }}</div></div>
-      <i class="bi bi-box stat-icon"></i></div></div>
+  <div class="col-sm-6 col-xl-3">
+    {% url 'inventory:product_list' as products_url %}
+    {% include "inventory/partials/kpi_card.html" with label="Total Products" value=stats.total_products|intcomma icon="bi-box-seam" tone="primary" hint="View all products" href=products_url %}
   </div>
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card shadow-sm h-100"><div class="card-body d-flex justify-content-between">
-      <div><div class="text-body-secondary">Categories</div><div class="stat-value">{{ stats.total_categories }}</div></div>
-      <i class="bi bi-tags stat-icon"></i></div></div>
+  <div class="col-sm-6 col-xl-3">
+    {% url 'inventory:category_list' as categories_url %}
+    {% include "inventory/partials/kpi_card.html" with label="Categories" value=stats.total_categories icon="bi-tags" tone="info" hint="Manage categories" href=categories_url %}
   </div>
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card shadow-sm h-100"><div class="card-body d-flex justify-content-between">
-      <div><div class="text-body-secondary">Total Stock Value</div><div class="stat-value">{{ stats.total_stock_value|peso }}</div></div>
-      <i class="bi bi-cash-stack stat-icon"></i></div></div>
+  <div class="col-sm-6 col-xl-3">
+    {% include "inventory/partials/kpi_card.html" with label="Total Stock Value" value=stats.total_stock_value|peso icon="bi-cash-stack" tone="success" hint="Quantity × unit price" %}
   </div>
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card shadow-sm h-100 {% if stats.low_stock_count %}border-warning{% endif %}"><div class="card-body d-flex justify-content-between">
-      <div><div class="text-body-secondary">Low-Stock Products</div><div class="stat-value {% if stats.low_stock_count %}text-warning-emphasis{% endif %}">{{ stats.low_stock_count }}</div></div>
-      <i class="bi bi-exclamation-triangle stat-icon"></i></div></div>
+  <div class="col-sm-6 col-xl-3">
+    {% url 'inventory:product_list' as low_url %}
+    {% with low_href=low_url|add:"?low_stock=1" %}
+      {% if stats.low_stock_count %}
+        {% include "inventory/partials/kpi_card.html" with label="Low-Stock Items" value=stats.low_stock_count icon="bi-exclamation-triangle" tone="warning" hint="Needs restocking" href=low_href extra_class="is-warning" %}
+      {% else %}
+        {% include "inventory/partials/kpi_card.html" with label="Low-Stock Items" value=0 icon="bi-check2-circle" tone="success" hint="All stock levels healthy" href=low_href %}
+      {% endif %}
+    {% endwith %}
   </div>
 </div>
 
-<div class="row g-4">
+<!-- Charts -->
+<div class="row g-3 mb-4">
   <div class="col-lg-5">
-    <div class="card shadow-sm h-100">
-      <div class="card-header bg-warning-subtle fw-semibold"><i class="bi bi-exclamation-triangle"></i> Low-Stock Products</div>
-      <div class="table-responsive">
-        <table class="table table-sm mb-0">
-          <thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Reorder at</th><th></th></tr></thead>
-          <tbody>
-          {% for p in stats.low_stock_products %}
-            <tr class="table-warning">
-              <td><a href="{% url 'inventory:product_detail' p.pk %}">{{ p.name }}</a><div class="small text-body-secondary">{{ p.sku }}</div></td>
-              <td class="text-end fw-semibold">{{ p.quantity }}</td>
-              <td class="text-end">{{ p.reorder_level }}</td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-success" href="{% url 'inventory:transaction_create' %}?type=IN&product={{ p.pk }}">Restock</a></td>
-            </tr>
-          {% empty %}
-            <tr><td colspan="4" class="text-center text-body-secondary py-3">All products are sufficiently stocked.</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
+    <div class="card h-100">
+      <div class="card-header"><h3 class="card-title-sm"><i class="bi bi-pie-chart" aria-hidden="true"></i>Stock by Category</h3></div>
+      <div class="card-body">
+        {% if stats.stock_by_category %}
+          <div class="sw-chart sm"><canvas id="categoryChart" role="img" aria-label="Doughnut chart of stock quantity per category"></canvas></div>
+          <ul class="visually-hidden">{% for row in stats.stock_by_category %}<li>{{ row.category }}: {{ row.quantity }} units</li>{% endfor %}</ul>
+        {% else %}
+          {% include "inventory/partials/empty_state.html" with icon="bi-pie-chart" title="No stock yet" text="Record a Stock In to see how quantity is distributed across categories." %}
+        {% endif %}
       </div>
     </div>
   </div>
   <div class="col-lg-7">
-    <div class="card shadow-sm h-100">
-      <div class="card-header fw-semibold d-flex justify-content-between">
-        <span><i class="bi bi-clock-history"></i> Recent Transactions</span>
-        <a href="{% url 'inventory:transaction_list' %}" class="small">View all</a>
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title-sm"><i class="bi bi-bar-chart" aria-hidden="true"></i>Stock In vs Stock Out</h3>
+        <span class="sw-pill neutral">Last 7 days</span>
       </div>
-      {% include "inventory/_transaction_table.html" with transactions=stats.recent_transactions show_product=True compact=True %}
+      <div class="card-body">
+        <div class="sw-chart"><canvas id="movementChart" role="img" aria-label="Bar chart of units stocked in and out per day for the last 7 days"></canvas></div>
+        <table class="visually-hidden"><caption>Stock movement, last 7 days</caption>
+          <tr><th>Day</th><th>Stock In</th><th>Stock Out</th></tr>
+          {% for label in stats.stock_movement.labels %}<tr><td>{{ label }}</td><td>{% for v in stats.stock_movement.stock_in %}{% if forloop.counter == forloop.parentloop.counter %}{{ v }}{% endif %}{% endfor %}</td><td>{% for v in stats.stock_movement.stock_out %}{% if forloop.counter == forloop.parentloop.counter %}{{ v }}{% endif %}{% endfor %}</td></tr>{% endfor %}
+        </table>
+      </div>
     </div>
   </div>
 </div>
+
+<!-- Alerts + recent activity -->
+<div class="row g-3">
+  <div class="col-xl-5">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title-sm"><i class="bi bi-bell" aria-hidden="true"></i>Low Stock Alerts</h3>
+        {% if stats.low_stock_count %}<a class="small" href="{% url 'inventory:product_list' %}?low_stock=1">View all</a>{% endif %}
+      </div>
+      {% if stats.low_stock_products %}
+      <ul class="sw-list">
+        {% for p in stats.low_stock_products|slice:":6" %}
+        <li>
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <a class="sw-cell-title text-truncate" href="{% url 'inventory:product_detail' p.pk %}">{{ p.name }}</a>
+              {% include "inventory/partials/status_pill.html" with product=p %}
+            </div>
+            <div class="progress mb-1" role="progressbar" aria-label="{{ p.name }} stock level" aria-valuenow="{{ p.quantity }}" aria-valuemin="0" aria-valuemax="{{ p.reorder_level }}">
+              <div class="progress-bar {% if p.quantity == 0 %}bg-out{% else %}bg-low{% endif %}" style="width: {{ p|stock_percent }}%"></div>
+            </div>
+            <div class="sw-cell-sub"><b class="text-body">{{ p.quantity }}</b> left · reorder at {{ p.reorder_level }} · <span class="font-mono">{{ p.sku }}</span></div>
+          </div>
+          <a class="btn btn-sm btn-soft-success flex-shrink-0" href="{% url 'inventory:transaction_create' %}?type=IN&amp;product={{ p.pk }}" aria-label="Stock in {{ p.name }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Stock In</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        {% include "inventory/partials/empty_state.html" with icon="bi-check2-circle" title="All stocked up" text="No product is at or below its reorder level." %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title-sm"><i class="bi bi-clock-history" aria-hidden="true"></i>Recent Transactions</h3>
+        <a class="small" href="{% url 'inventory:transaction_list' %}">View all</a>
+      </div>
+      {% if stats.recent_transactions %}
+      <ul class="sw-list">
+        {% for t in stats.recent_transactions %}
+        <li>
+          {% include "inventory/partials/type_badge.html" with txn=t %}
+          <div class="flex-grow-1 min-w-0">
+            <a class="sw-cell-title d-block text-truncate" href="{% url 'inventory:product_detail' t.product.pk %}">{{ t.product.name }}</a>
+            <div class="sw-cell-sub">{{ t.created_at|date:"M j, Y · g:i A" }} · {{ t.performed_by|display_name }}</div>
+          </div>
+          {% with q=t|signed_qty %}<span class="{% if q|first == '+' %}qty-pos{% else %}qty-neg{% endif %} text-nowrap">{{ q }}</span>{% endwith %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        {% include "inventory/partials/empty_state.html" with icon="bi-arrow-left-right" title="No transactions yet" text="Stock movements will appear here as soon as you record them." %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{{ stats.stock_by_category|json_script:"stock-by-category-data" }}
+{{ stats.stock_movement|json_script:"stock-movement-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === "undefined") { return; }
+  var byCategory = JSON.parse(document.getElementById("stock-by-category-data").textContent);
+  var movement = JSON.parse(document.getElementById("stock-movement-data").textContent);
+  var charts = [];
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function render() {
+    charts.forEach(function (c) { c.destroy(); });
+    charts = [];
+    var text = css("--sw-muted"), grid = css("--sw-border"), surface = css("--sw-surface");
+    Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+    Chart.defaults.color = text;
+    var palette = ["#4f46e5", "#10b981", "#f59e0b", "#f43f5e", "#0ea5e9", "#8b5cf6", "#14b8a6", "#ec4899"];
+
+    var cat = document.getElementById("categoryChart");
+    if (cat && byCategory.length) {
+      charts.push(new Chart(cat, {
+        type: "doughnut",
+        data: {
+          labels: byCategory.map(function (r) { return r.category; }),
+          datasets: [{ data: byCategory.map(function (r) { return r.quantity; }),
+                       backgroundColor: palette, borderColor: surface, borderWidth: 3, hoverOffset: 6 }]
+        },
+        options: {
+          maintainAspectRatio: false, cutout: "68%", animation: reduceMotion ? false : undefined,
+          plugins: {
+            legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "circle", padding: 14, boxWidth: 8 } },
+            tooltip: { callbacks: { label: function (c) { return " " + c.label + ": " + c.parsed.toLocaleString() + " units"; } } }
+          }
+        }
+      }));
+    }
+
+    var mov = document.getElementById("movementChart");
+    if (mov) {
+      charts.push(new Chart(mov, {
+        type: "bar",
+        data: {
+          labels: movement.labels,
+          datasets: [
+            { label: "Stock In", data: movement.stock_in, backgroundColor: "#10b981", borderRadius: 6, maxBarThickness: 28 },
+            { label: "Stock Out", data: movement.stock_out, backgroundColor: "#f43f5e", borderRadius: 6, maxBarThickness: 28 }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false, animation: reduceMotion ? false : undefined,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            x: { grid: { display: false }, border: { color: grid } },
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid }, border: { display: false } }
+          },
+          plugins: { legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "circle", padding: 14, boxWidth: 8 } } }
+        }
+      }));
+    }
+  }
+
+  render();
+  document.addEventListener("sw:themechange", render);
+})();
+</script>
 {% endblock %}

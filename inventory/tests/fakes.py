@@ -5,6 +5,8 @@ They implement the same abstract interfaces as the Django repositories but
 store plain Python objects in dictionaries. Injecting them into
 InventoryService proves the business logic does not depend on the Django ORM.
 """
+from collections import defaultdict
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from itertools import count
 from types import SimpleNamespace
@@ -93,8 +95,31 @@ class FakeProductRepository(InMemoryRepository, ProductRepository):
     def count_by_category(self, category_id):
         return sum(1 for p in self.get_all() if p.category.id == category_id)
 
+    def stock_by_category(self):
+        totals = defaultdict(int)
+        for p in self.get_all():
+            totals[p.category.name] += p.quantity
+        rows = [{"category": name, "quantity": qty} for name, qty in totals.items()]
+        return sorted(rows, key=lambda r: (-r["quantity"], r["category"]))
+
 
 class FakeTransactionRepository(InMemoryRepository, TransactionRepository):
+    def _prepare(self, entity):
+        entity.created_at = getattr(entity, "created_at", None) or datetime.now()
+
+    def daily_totals(self, days=7):
+        start = date.today() - timedelta(days=days - 1)
+        result = []
+        for offset in range(days):
+            day = start + timedelta(days=offset)
+            moves = [t for t in self.get_all() if t.created_at.date() == day]
+            result.append({
+                "date": day,
+                "stock_in": sum(t.quantity for t in moves if t.transaction_type == "IN"),
+                "stock_out": sum(t.quantity for t in moves if t.transaction_type == "OUT"),
+            })
+        return result
+
     def get_recent(self, limit=10):
         return list(reversed(self.get_all()))[:limit]
 

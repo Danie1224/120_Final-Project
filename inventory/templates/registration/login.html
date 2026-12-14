@@ -1,25 +1,69 @@
-{% extends "inventory/base.html" %}
-{% block title %}Log in{% endblock %}
-{% block content %}
-<div class="card shadow-sm login-card">
-  <div class="card-body p-4">
-    <h1 class="h4 mb-1"><i class="bi bi-box-seam"></i> Inventory Management System</h1>
-    <p class="text-body-secondary mb-4">Sign in to continue.</p>
-    {% if form.errors %}
-      <div class="alert alert-danger">Invalid username or password.</div>
-    {% endif %}
-    <form method="post">{% csrf_token %}
-      <div class="mb-3">
-        <label class="form-label" for="id_username">Username</label>
-        <input class="form-control" type="text" name="username" id="id_username" autofocus required>
+{% extends "inventory/base_public.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<main class="sw-auth">
+  <!-- Brand panel -->
+  <section class="sw-auth-brand" aria-label="About StockWise Inventory">
+    <div class="d-flex align-items-center gap-2">
+      <span class="sw-logo" aria-hidden="true"><i class="bi bi-box-seam-fill"></i></span>
+      <span class="fw-bold fs-5">StockWise Inventory</span>
+    </div>
+    <div class="my-5 my-lg-0">
+      <h1 class="mb-3">Know exactly what's on your shelves.</h1>
+      <p class="lead mb-4 mb-lg-5">Track products, suppliers and every stock movement in one place, with real-time stock value and low-stock alerts.</p>
+      <div class="sw-features">
+        <div class="sw-feature"><span class="ico" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+          <div><b>Live dashboard</b><span>Stock value in ₱, stock by category and 7-day movement charts.</span></div></div>
+        <div class="sw-feature"><span class="ico" aria-hidden="true"><i class="bi bi-bell"></i></span>
+          <div><b>Low-stock alerts</b><span>See what to reorder before you run out.</span></div></div>
+        <div class="sw-feature"><span class="ico" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+          <div><b>Safe stock movements</b><span>Atomic Stock In / Out / Adjustments that never go below zero.</span></div></div>
       </div>
-      <div class="mb-3">
-        <label class="form-label" for="id_password">Password</label>
-        <input class="form-control" type="password" name="password" id="id_password" required>
+    </div>
+    <p class="small mb-0" style="color:rgba(255,255,255,.75)">IT 120 Final Project · Django · PostgreSQL · Docker</p>
+  </section>
+
+  <!-- Login card -->
+  <section class="sw-auth-form">
+    <div class="sw-auth-card">
+      <div class="d-flex justify-content-end mb-4">
+        <button type="button" class="sw-icon-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">
+          <i class="bi bi-moon-stars theme-icon-light" aria-hidden="true"></i><i class="bi bi-sun theme-icon-dark" aria-hidden="true"></i>
+        </button>
       </div>
-      <input type="hidden" name="next" value="{{ next }}">
-      <button class="btn btn-primary w-100" type="submit">Log in</button>
-    </form>
-  </div>
-</div>
+      <h2 class="h3 mb-1">Welcome back</h2>
+      <p class="text-body-secondary mb-4">Sign in to manage your inventory.</p>
+
+      {% if form.errors %}
+      <div class="sw-callout danger mb-3" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <div><b>Invalid username or password.</b><br>Please check your details and try again.</div>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}" novalidate data-loading>
+        {% csrf_token %}
+        <div class="form-floating mb-3">
+          <input class="form-control{% if form.errors %} is-invalid{% endif %}" type="text" name="username" id="id_username"
+                 placeholder="Username" autocomplete="username" autocapitalize="none" value="{{ form.username.value|default:'' }}" required autofocus
+                 {% if form.errors %}aria-invalid="true"{% endif %}>
+          <label for="id_username">Username</label>
+        </div>
+        <div class="form-floating mb-4 position-relative">
+          <input class="form-control pe-5{% if form.errors %} is-invalid{% endif %}" type="password" name="password" id="id_password"
+                 placeholder="Password" autocomplete="current-password" required {% if form.errors %}aria-invalid="true"{% endif %}>
+          <label for="id_password">Password</label>
+          <button type="button" class="sw-icon-btn sw-pw-toggle" data-password-toggle="id_password" aria-label="Show password" aria-pressed="false">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary w-100 py-2" type="submit" data-loading-text="Signing in…">
+          Sign in <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </button>
+      </form>
+      <p class="small text-body-secondary text-center mt-4 mb-0">Accounts are managed by the administrator.</p>
+    </div>
+  </section>
+</main>
 {% endblock %}

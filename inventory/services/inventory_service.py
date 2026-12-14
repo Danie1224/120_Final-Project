@@ -48,12 +48,15 @@ class DashboardStats:
     low_stock_count: int
     low_stock_products: list = field(default_factory=list)
     recent_transactions: list = field(default_factory=list)
+    stock_by_category: list = field(default_factory=list)
+    stock_movement: dict = field(default_factory=dict)
 
 
 class InventoryService:
     """Application/business logic for the inventory system."""
 
     RECENT_TRANSACTIONS_LIMIT = 10
+    CHART_DAYS = 7
 
     def __init__(
         self,
@@ -222,4 +225,19 @@ class InventoryService:
             low_stock_count=len(low_stock),
             low_stock_products=low_stock,
             recent_transactions=list(self.transactions.get_recent(self.RECENT_TRANSACTIONS_LIMIT)),
+            stock_by_category=self.get_stock_by_category(),
+            stock_movement=self.get_stock_movement(self.CHART_DAYS),
         )
+
+    def get_stock_by_category(self) -> list[dict]:
+        """Doughnut-chart data: quantity on hand per category (empty categories skipped)."""
+        return [row for row in self.products.stock_by_category() if row["quantity"] > 0]
+
+    def get_stock_movement(self, days: int = 7) -> dict:
+        """Bar-chart data: Stock In vs Stock Out per day for the last ``days`` days."""
+        rows = self.transactions.daily_totals(days=days)
+        return {
+            "labels": [row["date"].strftime("%b %d") for row in rows],
+            "stock_in": [row["stock_in"] for row in rows],
+            "stock_out": [row["stock_out"] for row in rows],
+        }

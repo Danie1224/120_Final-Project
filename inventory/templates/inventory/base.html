@@ -1,49 +1,136 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en">
+{% load static inventory_extras %}<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Inventory{% endblock %} · Inventory Management System</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="{% static 'inventory/css/style.css' %}" rel="stylesheet">
+  {% include "inventory/_head.html" %}
+  <title>{% block title %}Inventory{% endblock %} · StockWise Inventory</title>
 </head>
-<body class="bg-body-tertiary">
-{% if user.is_authenticated %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-  <div class="container">
-    <a class="navbar-brand fw-semibold" href="{% url 'inventory:dashboard' %}"><i class="bi bi-box-seam"></i> Inventory MS</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="nav">
-      {% with url_name=request.resolver_match.url_name %}
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link {% if url_name == 'dashboard' %}active{% endif %}" href="{% url 'inventory:dashboard' %}">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link {% if 'product' in url_name %}active{% endif %}" href="{% url 'inventory:product_list' %}">Products</a></li>
-        <li class="nav-item"><a class="nav-link {% if 'category' in url_name %}active{% endif %}" href="{% url 'inventory:category_list' %}">Categories</a></li>
-        <li class="nav-item"><a class="nav-link {% if 'supplier' in url_name %}active{% endif %}" href="{% url 'inventory:supplier_list' %}">Suppliers</a></li>
-        <li class="nav-item"><a class="nav-link {% if 'transaction' in url_name %}active{% endif %}" href="{% url 'inventory:transaction_list' %}">Transactions</a></li>
-        {% if user.is_staff %}<li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
-      </ul>
-      {% endwith %}
-      <span class="navbar-text me-3"><i class="bi bi-person-circle"></i> {{ user.username }}</span>
-      <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}
-        <button class="btn btn-outline-light btn-sm" type="submit">Log out</button>
+<body>
+<a class="visually-hidden-focusable" href="#main-content">Skip to main content</a>
+
+{% with url_name=request.resolver_match.url_name|default:"" %}
+<!-- ============ Sidebar (offcanvas below lg, fixed at lg+) ============ -->
+<aside class="sw-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+  <div class="offcanvas-header d-lg-none pb-0">
+    <span class="visually-hidden" id="sidebarLabel">Main navigation</span>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close navigation"></button>
+  </div>
+  <div class="offcanvas-body">
+    <a class="sw-brand" href="{% url 'inventory:dashboard' %}">
+      <span class="sw-logo" aria-hidden="true"><i class="bi bi-box-seam-fill"></i></span>
+      <span><span class="sw-brand-name d-block">StockWise</span><span class="sw-brand-sub">Inventory</span></span>
+    </a>
+
+    <nav class="sw-nav" aria-label="Main">
+      <div class="sw-nav-label">Overview</div>
+      <a class="sw-nav-link {% if url_name == 'dashboard' %}active{% endif %}" href="{% url 'inventory:dashboard' %}" {% if url_name == 'dashboard' %}aria-current="page"{% endif %}>
+        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
+
+      <div class="sw-nav-label">Inventory</div>
+      <a class="sw-nav-link {% if 'product' in url_name %}active{% endif %}" href="{% url 'inventory:product_list' %}" {% if 'product' in url_name %}aria-current="page"{% endif %}>
+        <i class="bi bi-box" aria-hidden="true"></i> Products</a>
+      <a class="sw-nav-link {% if 'category' in url_name %}active{% endif %}" href="{% url 'inventory:category_list' %}" {% if 'category' in url_name %}aria-current="page"{% endif %}>
+        <i class="bi bi-tags" aria-hidden="true"></i> Categories</a>
+      <a class="sw-nav-link {% if 'supplier' in url_name %}active{% endif %}" href="{% url 'inventory:supplier_list' %}" {% if 'supplier' in url_name %}aria-current="page"{% endif %}>
+        <i class="bi bi-truck" aria-hidden="true"></i> Suppliers</a>
+      <a class="sw-nav-link {% if 'transaction' in url_name %}active{% endif %}" href="{% url 'inventory:transaction_list' %}" {% if 'transaction' in url_name %}aria-current="page"{% endif %}>
+        <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Transactions</a>
+
+      {% if user.is_staff %}
+      <div class="sw-nav-label">System</div>
+      <a class="sw-nav-link" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Admin</a>
+      {% endif %}
+    </nav>
+
+    <div class="sw-user-card">
+      {% include "inventory/partials/avatar.html" with person=user %}
+      <div class="flex-grow-1 min-w-0 text-truncate">
+        <div class="name text-truncate">{{ user|display_name }}</div>
+        <div class="role">{% if user.is_superuser %}Administrator{% else %}Staff{% endif %}</div>
+      </div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button type="submit" class="sw-icon-btn is-danger" aria-label="Log out" data-tooltip="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
       </form>
     </div>
   </div>
-</nav>
-{% endif %}
+</aside>
 
-<main class="container pb-5">
+<!-- ============ Main column ============ -->
+<div class="sw-main">
+  <header class="sw-topbar">
+    <button class="sw-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open navigation">
+      <i class="bi bi-list fs-4" aria-hidden="true"></i>
+    </button>
+    <div class="flex-grow-1 min-w-0">
+      <nav aria-label="breadcrumb" class="d-none d-sm-block">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'inventory:dashboard' %}">Home</a></li>
+          {% block breadcrumb %}{% endblock %}
+        </ol>
+      </nav>
+      <h1 class="sw-page-title text-truncate">{% block page_title %}{% endblock %}</h1>
+    </div>
+
+    <form class="sw-search d-none d-md-block" role="search" method="get" action="{% url 'inventory:product_list' %}">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label for="global-search" class="visually-hidden">Search products</label>
+      <input id="global-search" class="form-control" type="search" name="q" placeholder="Search products or SKU…" value="{% if url_name == 'product_list' %}{{ request.GET.q }}{% endif %}">
+    </form>
+
+    <button type="button" class="sw-icon-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">
+      <i class="bi bi-moon-stars theme-icon-light" aria-hidden="true"></i>
+      <i class="bi bi-sun theme-icon-dark" aria-hidden="true"></i>
+    </button>
+
+    <div class="dropdown">
+      <button class="btn p-0 border-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for {{ user|display_name }}">
+        {% include "inventory/partials/avatar.html" with person=user %}
+        <i class="bi bi-chevron-down small text-body-secondary d-none d-sm-inline" aria-hidden="true"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li class="px-2 py-1"><div class="fw-semibold">{{ user|display_name }}</div><div class="small text-body-secondary">{{ user.email|default:user.username }}</div></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'inventory:dashboard' %}"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a></li>
+        {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Admin site</a></li>{% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main-content" class="sw-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+
+<!-- ============ Toasts (Django messages) ============ -->
+<div class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="false">
   {% for message in messages %}
-  <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  <div class="toast toast-{{ message.tags }}" role="{% if message.level >= 30 %}alert{% else %}status{% endif %}" aria-atomic="true"
+       data-autoshow data-delay="{% if message.level >= 30 %}8000{% else %}5000{% endif %}">
+    <div class="toast-body">
+      {% if 'success' in message.tags %}<span class="toast-icon tone-success"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+      {% elif 'danger' in message.tags %}<span class="toast-icon tone-danger"><i class="bi bi-x-lg" aria-hidden="true"></i></span>
+      {% elif 'warning' in message.tags %}<span class="toast-icon tone-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+      {% else %}<span class="toast-icon tone-info"><i class="bi bi-info-lg" aria-hidden="true"></i></span>{% endif %}
+      <div class="flex-grow-1">
+        <div class="fw-semibold small">{% if 'success' in message.tags %}Success{% elif 'danger' in message.tags %}Error{% elif 'warning' in message.tags %}Warning{% else %}Notice{% endif %}</div>
+        <div class="small">{{ message }}</div>
+      </div>
+      <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="toast" aria-label="Close notification"></button>
+    </div>
   </div>
   {% endfor %}
-  {% block content %}{% endblock %}
-</main>
+</div>
+
+{% include "inventory/partials/delete_modal.html" %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'inventory/js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

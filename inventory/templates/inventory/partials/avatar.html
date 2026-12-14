@@ -1,0 +1,1 @@
+{% load inventory_extras %}{% if person %}<span class="sw-avatar{% if size %} {{ size }}{% endif %}" aria-hidden="true" title="{{ person|display_name }}">{{ person|initials }}</span>{% else %}<span class="sw-avatar system{% if size %} {{ size }}{% endif %}" aria-hidden="true" title="System"><i class="bi bi-cpu"></i></span>{% endif %}

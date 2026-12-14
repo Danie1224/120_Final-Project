@@ -1,0 +1,13 @@
+{% extends "inventory/base_public.html" %}
+{% comment %} Rendered without a request context: only use static/url tags here. {% endcomment %}
+{% block title %}Server error{% endblock %}
+{% block body %}
+<main class="sw-error-page">
+  <div>
+    <div class="sw-error-code" aria-hidden="true">500</div>
+    <h1 class="h3 mt-3">Something went wrong</h1>
+    <p class="text-body-secondary mb-4" style="max-width:420px;margin-inline:auto">An unexpected error occurred on the server. Please try again in a moment. No changes were saved.</p>
+    <a href="{% url 'inventory:dashboard' %}" class="btn btn-primary"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Back to dashboard</a>
+  </div>
+</main>
+{% endblock %}

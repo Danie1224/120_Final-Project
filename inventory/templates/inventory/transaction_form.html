@@ -1,21 +1,86 @@
 {% extends "inventory/base.html" %}
 {% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{% url 'inventory:transaction_list' %}">Transactions</a></li>
+  <li class="breadcrumb-item active" aria-current="page">New</li>
+{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-7">
-    <div class="card shadow-sm">
-      <div class="card-header"><h1 class="h5 mb-0"><i class="bi bi-arrow-left-right"></i> {{ title }}</h1></div>
-      <div class="card-body">
-        <form method="post" novalidate>{% csrf_token %}
-          <input type="hidden" name="next" value="{{ next }}">
-          {% include "inventory/_form_fields.html" %}
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Record</button>
-            <a href="{% url 'inventory:transaction_list' %}" class="btn btn-outline-secondary">Cancel</a>
-          </div>
-        </form>
-      </div>
+<div class="card sw-form-card">
+  <div class="card-header d-flex align-items-center gap-3">
+    <span class="sw-icon-badge tone-primary" aria-hidden="true"><i class="bi bi-arrow-left-right"></i></span>
+    <div>
+      <h2 class="h5 mb-0">{{ title }}</h2>
+      <p class="small text-body-secondary mb-0">The product quantity is updated immediately and the movement is logged.</p>
     </div>
   </div>
+  <form method="post" novalidate data-loading>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="card-body">
+      {% include "inventory/partials/non_field_errors.html" %}
+      <div class="row g-3 g-md-4">
+        <div class="col-md-7">{% include "inventory/partials/field.html" with field=form.product %}</div>
+        <div class="col-md-5">{% include "inventory/partials/field.html" with field=form.transaction_type %}</div>
+
+        <div class="col-12">
+          <div class="sw-stock-preview d-none" id="stock-preview" aria-live="polite">
+            <div class="row g-2 text-center text-md-start">
+              <div class="col-4"><div class="small text-body-secondary">Current stock</div><div class="fs-5 fw-bold" data-current>—</div></div>
+              <div class="col-4"><div class="small text-body-secondary">Reorder level</div><div class="fs-5 fw-bold" data-reorder>—</div></div>
+              <div class="col-4"><div class="small text-body-secondary">After this transaction</div><div class="fs-5 fw-bold" data-after>—</div></div>
+            </div>
+            <div class="small mt-2" data-hint></div>
+          </div>
+        </div>
+
+        <div class="col-md-5">{% include "inventory/partials/field.html" with field=form.quantity suffix="units" %}</div>
+        <div class="col-md-7">{% include "inventory/partials/field.html" with field=form.remarks %}</div>
+      </div>
+    </div>
+    <div class="sw-form-footer">
+      <a href="{% url 'inventory:transaction_list' %}" class="btn btn-light-soft">Cancel</a>
+      <button type="submit" class="btn btn-primary" data-loading-text="Recording…"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Record transaction</button>
+    </div>
+  </form>
 </div>
+{{ stock_info|json_script:"stock-info" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var info = JSON.parse(document.getElementById("stock-info").textContent);
+  var product = document.getElementById("{{ form.product.id_for_label }}");
+  var type = document.getElementById("{{ form.transaction_type.id_for_label }}");
+  var qty = document.getElementById("{{ form.quantity.id_for_label }}");
+  var box = document.getElementById("stock-preview");
+  if (!product || !box) { return; }
+
+  function update() {
+    var p = info[product.value];
+    if (!p) { box.classList.add("d-none"); return; }
+    box.classList.remove("d-none");
+    var n = parseInt(qty.value, 10);
+    var delta = isNaN(n) ? 0 : (type.value === "OUT" ? -Math.abs(n) : type.value === "IN" ? Math.abs(n) : n);
+    var after = p.quantity + delta;
+    box.querySelector("[data-current]").textContent = p.quantity;
+    box.querySelector("[data-reorder]").textContent = p.reorder_level;
+    var afterEl = box.querySelector("[data-after]");
+    afterEl.textContent = isNaN(n) ? "—" : after;
+    afterEl.className = "fs-5 fw-bold " + (after < 0 ? "qty-neg" : after <= p.reorder_level ? "text-warning-emphasis" : "qty-pos");
+    var hint = box.querySelector("[data-hint]");
+    if (!isNaN(n) && after < 0) {
+      hint.innerHTML = '<span class="qty-neg"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Not enough stock: only ' + p.quantity + ' available.</span>';
+    } else if (!isNaN(n) && after <= p.reorder_level) {
+      hint.innerHTML = '<span class="text-warning-emphasis"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Stock will be at or below the reorder level.</span>';
+    } else {
+      hint.textContent = "";
+    }
+  }
+  [product, type, qty].forEach(function (el) { if (el) { el.addEventListener("input", update); el.addEventListener("change", update); } });
+  update();
+})();
+</script>
 {% endblock %}

@@ -1,0 +1,31 @@
+{% load inventory_extras %}
+<div class="sw-table-wrap">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        {% if show_product %}<th scope="col">Product</th>{% endif %}
+        <th scope="col">Type</th>
+        <th scope="col" class="text-end">Quantity</th>
+        <th scope="col" class="text-end">Balance</th>
+        <th scope="col">Performed by</th>
+        <th scope="col">Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for t in transactions %}
+      <tr>
+        <td class="text-nowrap"><time datetime="{{ t.created_at|date:'c' }}">{{ t.created_at|date:"M j, Y · g:i A" }}</time></td>
+        {% if show_product %}
+        <td class="sw-col-main"><a class="sw-cell-title" href="{% url 'inventory:product_detail' t.product.pk %}">{{ t.product.name }}</a><div class="sw-cell-sub font-mono">{{ t.product.sku }}</div></td>
+        {% endif %}
+        <td>{% include "inventory/partials/type_badge.html" with txn=t %}</td>
+        <td class="text-end text-nowrap">{% with q=t|signed_qty %}<span class="{% if q|first == '+' %}qty-pos{% else %}qty-neg{% endif %}">{{ q }}</span>{% endwith %}</td>
+        <td class="text-end">{{ t.balance_after }}</td>
+        <td><div class="d-flex align-items-center gap-2">{% include "inventory/partials/avatar.html" with person=t.performed_by size="sm" %}<span class="small">{{ t.performed_by|display_name }}</span></div></td>
+        <td class="small text-body-secondary">{{ t.remarks|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

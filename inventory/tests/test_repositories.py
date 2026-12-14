@@ -76,6 +76,13 @@ class ProductRepositoryTests(RepositoryTestBase):
         self.assertEqual(self.products.count_by_category(self.cat.id), 2)
         self.assertEqual(self.products.get_by_sku("rt-1"), self.router)
 
+    def test_stock_by_category(self):
+        # Storage: 20 + 2, Networking: 5
+        self.assertEqual(self.products.stock_by_category(), [
+            {"category": "Storage", "quantity": 22},
+            {"category": "Networking", "quantity": 5},
+        ])
+
     def test_get_for_update_returns_product(self):
         from django.db import transaction
         with transaction.atomic():
@@ -93,6 +100,25 @@ class TransactionRepositoryTests(RepositoryTestBase):
 
     def test_get_recent_newest_first(self):
         self.assertEqual(list(self.transactions.get_recent(2)), [self.t3, self.t2])
+
+    def test_daily_totals_last_7_days(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from inventory.models import StockTransaction
+
+        # move t2 (IN 3) to 2 days ago and add one older than the window
+        StockTransaction.objects.filter(pk=self.t2.pk).update(created_at=timezone.now() - timedelta(days=2))
+        old = self.transactions.add({"product": self.p1, "transaction_type": STOCK_IN, "quantity": 50, "balance_after": 54})
+        StockTransaction.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=30))
+
+        rows = self.transactions.daily_totals(days=7)
+        self.assertEqual(len(rows), 7)
+        self.assertEqual(rows[-1]["date"], timezone.localdate())
+        self.assertEqual((rows[-1]["stock_in"], rows[-1]["stock_out"]), (5, 1))   # t1 + t3 today
+        self.assertEqual((rows[-3]["stock_in"], rows[-3]["stock_out"]), (3, 0))   # t2
+        self.assertEqual(sum(r["stock_in"] for r in rows), 8)                      # 30-day-old excluded
 
     def test_filter_by_product_and_type(self):
         self.assertEqual(list(self.transactions.filter(product_id=self.p1.id)), [self.t3, self.t1])

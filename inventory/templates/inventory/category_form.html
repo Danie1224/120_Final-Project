@@ -1,0 +1,8 @@
+{% extends "inventory/form_base.html" %}
+{% block section_crumb %}<li class="breadcrumb-item"><a href="{% url 'inventory:category_list' %}">Categories</a></li>{% endblock %}
+{% block form_icon %}bi-tags{% endblock %}
+{% block form_subtitle %}Categories group related products. Fields marked * are required.{% endblock %}
+{% block fields %}
+  {% include "inventory/partials/field.html" with field=form.name %}
+  {% include "inventory/partials/field.html" with field=form.description %}
+{% endblock %}
