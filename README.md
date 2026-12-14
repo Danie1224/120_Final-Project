@@ -104,8 +104,8 @@ The demo follows [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ```bash
 # 1. Clone
-git clone https://github.com/JrP67/dockerized-inventory-system.git
-cd dockerized-inventory-system
+git clone https://github.com/Danie1224/120_Final-Project.git
+cd 120_Final-Project
 
 # 2. Create your environment file, then edit the passwords/secret key
 cp .env.example .env            # PowerShell: Copy-Item .env.example .env
