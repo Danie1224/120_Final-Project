@@ -88,7 +88,7 @@ The demo follows [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 | Name | Role |
 |---|---|
-| [Member 1: Full Name] | [Role] |
+| [Member 1: Daniel D. Olofernes] | [Developer] |
 | [Member 2: Full Name] | [Role] |
 | [Member 3: Full Name] | [Role] |
 | [Member 4: Full Name] | [Role] |
